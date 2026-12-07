@@ -182,20 +182,63 @@
     border: 1px solid var(--border);
     border-radius: 8px;
     padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
   }
-  .fig-box img {
+  .anno-stage {
+    position: relative;
+    width: 100%;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .anno-stage img {
     width: 100%;
     height: auto;
     display: block;
-    border-radius: 6px;
-    border: 1px solid var(--border);
   }
-  .fig-cap {
-    margin-top: 8px;
+  .anno-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transition: opacity 0.2s;
+  }
+  .anno-svg.hidden { opacity: 0; pointer-events: none; }
+  .anno-group { cursor: pointer; transition: opacity 0.15s; }
+  .anno-group.dim { opacity: 0.35; }
+  .callout-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .callout-pill {
+    font-size: 12px;
+    padding: 3px 9px;
+    border-radius: 99px;
+    background: var(--header);
+    border: 1px solid var(--border);
+    color: var(--text);
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .callout-pill.active {
+    background: var(--accent);
+    color: #FFF;
+    border-color: var(--accent);
+  }
+  .callout-detail {
+    background: var(--highlight);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 6px;
+    padding: 8px 12px;
     font-size: 13px;
     color: var(--text);
+    min-height: 44px;
   }
-  .fig-cap strong { color: var(--accent); }
+  .callout-detail strong { color: var(--accent); }
   .pulse {
     stroke-dasharray: 8 6;
     animation: flow 0.9s linear infinite;
@@ -363,17 +406,27 @@
 
   <div class="gallery-card">
     <div class="card-title">
-      <span>直观图解：生活比喻与实物连线对照</span>
-      <span class="badge">图文并茂 · 离线可看</span>
+      <span>直观图解：点击图上编号圆点查看对应原理解说</span>
+      <div class="btn-group">
+        <button id="btnToggleAnno" type="button">隐藏标注</button>
+      </div>
     </div>
     <div class="gallery-grid">
       <div class="fig-box">
-        <img src="images/water-valve-analogy.jpg" alt="水箱与水阀比喻推挽与开漏">
-        <p class="fig-cap"><strong>水箱水阀比喻：</strong>左屋为推挽（绿进水阀=P-MOS，蓝排水阀=N-MOS，切水极快但不可两屋硬顶）；右屋为开漏（顶阀拆除，靠屋外细橙色补水管=4.7kΩ 上拉电阻温和拉高，多设备并联排水绝不爆管）。</p>
+        <div class="anno-stage">
+          <img src="images/water-valve-analogy.jpg" alt="水箱与水阀比喻推挽与开漏">
+          <svg id="annoSvg1" class="anno-svg" viewBox="0 0 1200 675" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <div id="pills1" class="callout-pills"></div>
+        <div id="detail1" class="callout-detail">点击或悬停图上 ①~⑥ 圆点，查看水阀与 MOS 管的精确对应关系。</div>
       </div>
       <div class="fig-box">
-        <img src="images/stm32-gpio-modules.jpg" alt="STM32F103C8T6 连接 LED 与 OLED 模块示意">
-        <p class="fig-cap"><strong>实物选型对照：</strong>点亮面包板上的红灯 LED + 限流电阻，使用<strong>推挽输出</strong>（强推强拉）；右侧 I2C 通信的 OLED 屏幕模块（SDA/SCL），使用<strong>开漏输出 + 外部上拉</strong>实现安全线与。</p>
+        <div class="anno-stage">
+          <img src="images/stm32-gpio-modules.jpg" alt="STM32F103C8T6 连接 LED 与 OLED 模块示意">
+          <svg id="annoSvg2" class="anno-svg" viewBox="0 0 1200 675" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <div id="pills2" class="callout-pills"></div>
+        <div id="detail2" class="callout-detail">点击或悬停图上 ①~⑤ 圆点，查看硬件引脚、推挽与开漏模块选型说明。</div>
       </div>
     </div>
   </div>
@@ -573,6 +626,91 @@ odrSel.onchange = syncManual;
 pullupChk.onchange = syncManual;
 
 applyStep(0);
+
+const ANNO_DATA = {
+  1: [
+    { num: 1, tx: 0.277, ty: 0.175, lx: 0.105, ly: 0.135, label: "高压水箱 (3.3V)", detail: "对应 STM32 芯片内部的 VDD 3.3V 供电轨，水压即电势。", color: "#DC2626" },
+    { num: 2, tx: 0.277, ty: 0.425, lx: 0.105, ly: 0.415, label: "粗进水阀 (P-MOS)", detail: "推挽写 1 时打开，强力灌出大水流（拉电流），但不可与另一推挽对顶。", color: "#15803D" },
+    { num: 3, tx: 0.445, ty: 0.575, lx: 0.485, ly: 0.255, label: "强高电平输出", detail: "推挽直接由粗水管输出 3.3V，驱动 LED/蜂鸣器极其干脆。", color: "#C85A17" },
+    { num: 4, tx: 0.277, ty: 0.745, lx: 0.105, ly: 0.77, label: "粗排水阀 (N-MOS)", detail: "写 0 时打开把引脚强拉到 0V 下水道（灌电流吸收外部电流）。", color: "#2563EB" },
+    { num: 5, tx: 0.688, ty: 0.452, lx: 0.61, ly: 0.145, label: "顶阀永久拆除", detail: "开漏模式彻底屏蔽 P-MOS，写 1 时两管全断，引脚悬空呈高阻态。", color: "#DC2626" },
+    { num: 6, tx: 0.879, ty: 0.525, lx: 0.885, ly: 0.82, label: "细补水管 (4.7kΩ上拉)", detail: "靠外部上拉电阻温和拉高到 3.3V；任一从机排水仅漏出约 0.7mA，实现安全线与。", color: "#9A3B08" }
+  ],
+  2: [
+    { num: 1, tx: 0.34, ty: 0.51, lx: 0.145, ly: 0.26, label: "STM32 主控芯片", detail: "Cortex-M3 内核（F103C8T6），操作任何 GPIO 前必须先开 RCC 时钟。", color: "#9A3B08" },
+    { num: 2, tx: 0.35, ty: 0.36, lx: 0.40, ly: 0.145, label: "GPIO 引脚排针", detail: "宿舍免焊选已焊好排针的开发板，通过 CRL/CRH 寄存器配置每个引脚模式。", color: "#C85A17" },
+    { num: 3, tx: 0.585, ty: 0.44, lx: 0.65, ly: 0.17, label: "红灯 LED (用推挽)", detail: "搭配限流电阻，使用 GPIO_Mode_Out_PP 推挽输出，高低电平切换迅速。", color: "#DC2626" },
+    { num: 4, tx: 0.73, ty: 0.50, lx: 0.855, ly: 0.28, label: "I2C OLED 屏 (用开漏)", detail: "SDA/SCL 总线共享信号，必须使用 GPIO_Mode_Out_OD 配合外部上拉电阻。", color: "#15803D" },
+    { num: 5, tx: 0.62, ty: 0.72, lx: 0.77, ly: 0.86, label: "免焊杜邦线与面包板", detail: "宿舍无烙铁条件下用杜邦线插接电路，排查时注意杜邦线接触不良导致的悬空。", color: "#2563EB" }
+  ]
+};
+
+function renderCallouts(figId, activeNum) {
+  const items = ANNO_DATA[figId];
+  const svg = document.getElementById(`annoSvg${figId}`);
+  const pills = document.getElementById(`pills${figId}`);
+  const detail = document.getElementById(`detail${figId}`);
+  const NS = "http://www.w3.org/2000/svg";
+  svg.innerHTML = "";
+  pills.innerHTML = "";
+
+  items.forEach((it) => {
+    const isAct = activeNum === it.num;
+    const isDim = activeNum !== null && !isAct;
+    const tx = Math.round(it.tx * 1200);
+    const ty = Math.round(it.ty * 675);
+    const text = `${it.num}. ${it.label}`;
+    const bw = Math.max(126, text.length * 15 + 34);
+    const bh = 38;
+    const lx = Math.max(14 + bw / 2, Math.min(1200 - 14 - bw / 2, Math.round(it.lx * 1200)));
+    const ly = Math.max(14 + bh / 2, Math.min(675 - 14 - bh / 2, Math.round(it.ly * 675)));
+
+    const g = document.createElementNS(NS, "g");
+    g.setAttribute("class", `anno-group${isDim ? " dim" : ""}`);
+    g.innerHTML = `
+      <line x1="${tx}" y1="${ty}" x2="${lx}" y2="${ly}" stroke="#FFFDF9" stroke-width="7" stroke-linecap="round"/>
+      <line x1="${tx}" y1="${ty}" x2="${lx}" y2="${ly}" stroke="${it.color}" stroke-width="${isAct ? 4.5 : 3}" stroke-linecap="round"/>
+      <circle cx="${tx}" cy="${ty}" r="${isAct ? 21 : 17}" fill="#FFFDF9"/>
+      <circle cx="${tx}" cy="${ty}" r="${isAct ? 17 : 14}" fill="${it.color}"/>
+      <text x="${tx}" y="${ty + 6}" text-anchor="middle" font-size="16" font-weight="bold" fill="#FFF">${it.num}</text>
+      <rect x="${lx - bw / 2}" y="${ly - bh / 2}" width="${bw}" height="${bh}" rx="9" fill="${isAct ? it.color : '#FFFDF9'}" stroke="${it.color}" stroke-width="2.5"/>
+      <text x="${lx}" y="${ly + 6}" text-anchor="middle" font-size="16" font-weight="bold" fill="${isAct ? '#FFF' : '#2D231A'}">${text}</text>
+    `;
+    const select = () => {
+      const next = activeNum === it.num ? null : it.num;
+      renderCallouts(figId, next);
+    };
+    g.onclick = select;
+    svg.appendChild(g);
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `callout-pill${isAct ? " active" : ""}`;
+    btn.textContent = `${it.num}. ${it.label}`;
+    btn.onclick = select;
+    pills.appendChild(btn);
+  });
+
+  if (activeNum !== null) {
+    const hit = items.find((x) => x.num === activeNum);
+    detail.innerHTML = `<strong>${hit.num}. ${hit.label}：</strong>${hit.detail}`;
+  } else {
+    detail.textContent = figId === 1
+      ? "点击或悬停图上 ①~⑥ 圆点，查看水阀与 MOS 管的精确对应关系。"
+      : "点击或悬停图上 ①~⑤ 圆点，查看硬件引脚、推挽与开漏模块选型说明。";
+  }
+}
+
+let annoVisible = true;
+document.getElementById("btnToggleAnno").onclick = (e) => {
+  annoVisible = !annoVisible;
+  document.getElementById("annoSvg1").classList.toggle("hidden", !annoVisible);
+  document.getElementById("annoSvg2").classList.toggle("hidden", !annoVisible);
+  e.target.textContent = annoVisible ? "隐藏标注" : "显示标注";
+};
+
+renderCallouts(1, 1);
+renderCallouts(2, 1);
 </script>
 </body>
 </html>

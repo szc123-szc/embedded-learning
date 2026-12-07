@@ -14,12 +14,12 @@
 
 ---
 
-## 2. 直观配图（生活比喻 + 实物连线）
+## 2. 直观配图（生活比喻 + 实物连线，带精准引线标注）
 
 | 水箱与水阀比喻（左：推挽，右：开漏 + 细补水管） | STM32F103C8T6 最小系统板 + LED / OLED 接线示意 |
 |---|---|
-| ![水箱水阀比喻](images/water-valve-analogy.jpg) | ![C8T6外设接线示意](images/stm32-gpio-modules.jpg) |
-| **左侧推挽**：顶部绿色进水阀 = `P-MOS`（接 3.3V），底部蓝色排水阀 = `N-MOS`（接 GND）。<br>**右侧开漏**：顶阀拆除封堵，靠屋外细补水管（外部 `4.7kΩ` 上拉电阻）温和拉高，任一设备排水都不爆管。 | **点亮红色 LED + 限流电阻**：推荐用**推挽输出（`GPIO_Mode_Out_PP`）**，驱动干脆；<br>**驱动 I2C OLED 屏（SDA / SCL）**：必须用**开漏输出（`GPIO_Mode_Out_OD`）** 配合总线外部上拉。 |
+| ![水箱水阀比喻标注版](images/water-valve-analogy-labeled.jpg) | ![C8T6外设接线标注版](images/stm32-gpio-modules-labeled.jpg) |
+| 对照图上编号：① 高压水箱 = `3.3V VDD`；② 粗进水阀 = `P-MOS`；④ 粗排水阀 = `N-MOS`；⑤ 开漏永久拆除顶阀；⑥ 细补水管 = 外部 `4.7kΩ` 上拉电阻。 | 打开 [animation.html](animation.html) 可在底部**直接点击图上的 ①②③ 圆点**，交互高亮查看每个部位的寄存器与模式选型细节。 |
 
 ---
 

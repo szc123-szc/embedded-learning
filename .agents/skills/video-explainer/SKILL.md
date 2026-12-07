@@ -29,7 +29,7 @@ description: 当用户说「做视频讲解」「生成视频」「做成微课�
    ```
    该脚本会自动完成：
    - 从 `C:\Windows\Fonts\` 复制 `Deng.ttf` / `Dengb.ttf` 到 `assets/fonts/`；
-   - 若上一级知识点目录存在 `images/`，自动将其中的配图同步至 `video/assets/images/` 并记入 `timeline-meta.json`（编写场景时可用 `<img src="assets/images/..." />` 结合 HTML/SVG 标注展示，严禁引用未同步的路径）；
+   - 若上一级知识点目录存在 `images/`，自动将其中的配图同步至 `video/assets/images/` 并记入 `timeline-meta.json`（编写场景时可用 `<img src="assets/images/..." />` 无字底图，并直接复用同套归一化坐标 JSON 叠加 GSAP 渐显的 SVG 引导线、编号圆点与中文标签，严禁引用未同步的路径）；
    - 用本地 `ffmpeg` 合成 3 个轻柔无版权提示音到 `assets/sfx/`（`whoosh.mp3` 切幕、`pop.mp3` 要点/口诀弹出、`alert.mp3` 踩坑警示）；
    - 调用 `edge_tts`（默认 `zh-CN-YunxiNeural`、`+20%` 即 1.2 倍速，先走 `127.0.0.1:1088` 代理失败再回退直连），并自动套用内置嵌入式术语读音字典逐句配音与拼接每幕 `assets/audio/scene-0X.mp3`；
    - 拼接整片试听音频 `preview-voice.mp3`，输出 `timeline-meta.json`、`subtitles.srt` 与「术语读音替换清单」。
