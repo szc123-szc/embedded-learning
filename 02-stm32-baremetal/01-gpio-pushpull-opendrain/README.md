@@ -14,7 +14,16 @@
 
 ---
 
-## 2. 本节动手自查清单（模板工程可复制 `99-archive/stm32project/3-5蜂鸣器` 到 `code/`）
+## 2. 直观配图（生活比喻 + 实物连线）
+
+| 水箱与水阀比喻（左：推挽，右：开漏 + 细补水管） | STM32F103C8T6 最小系统板 + LED / OLED 接线示意 |
+|---|---|
+| ![水箱水阀比喻](images/water-valve-analogy.jpg) | ![C8T6外设接线示意](images/stm32-gpio-modules.jpg) |
+| **左侧推挽**：顶部绿色进水阀 = `P-MOS`（接 3.3V），底部蓝色排水阀 = `N-MOS`（接 GND）。<br>**右侧开漏**：顶阀拆除封堵，靠屋外细补水管（外部 `4.7kΩ` 上拉电阻）温和拉高，任一设备排水都不爆管。 | **点亮红色 LED + 限流电阻**：推荐用**推挽输出（`GPIO_Mode_Out_PP`）**，驱动干脆；<br>**驱动 I2C OLED 屏（SDA / SCL）**：必须用**开漏输出（`GPIO_Mode_Out_OD`）** 配合总线外部上拉。 |
+
+---
+
+## 3. 本节动手自查清单（模板工程可复制 `99-archive/stm32project/3-5蜂鸣器` 到 `code/`）
 
 - [ ] 能不看提示解释清楚：为什么 `GPIO_Mode_Out_OD` 写 `1` 且不接上拉电阻时点不亮共阴极 LED？
 - [ ] 能说出 `GPIO_SetBits` / `GPIO_ResetBits` 操作的寄存器是 `BSRR` 而不是 `ODR`，以及为什么更安全。

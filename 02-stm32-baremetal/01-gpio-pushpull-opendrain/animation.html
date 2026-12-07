@@ -163,6 +163,39 @@
     border-radius: 6px;
     padding: 8px 12px;
   }
+  .gallery-card {
+    margin-top: 14px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    padding: 14px;
+  }
+  @media (max-width: 900px) { .gallery-grid { grid-template-columns: 1fr; } }
+  .fig-box {
+    background: #FFF;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+  }
+  .fig-box img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+  .fig-cap {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--text);
+  }
+  .fig-cap strong { color: var(--accent); }
   .pulse {
     stroke-dasharray: 8 6;
     animation: flow 0.9s linear infinite;
@@ -325,6 +358,23 @@
       <code>GPIO_Mode_Out_PP</code>（推挽输出枚举，P-MOS 与 N-MOS 交替工作）；
       <code>GPIO_Mode_Out_OD</code>（开漏输出枚举，P-MOS 永远断开，仅 N-MOS 工作）；
       <code>GPIO_SetBits(GPIOA, GPIO_Pin_0)</code>（向 <code>GPIOA-&gt;BSRR</code> 低 16 位写 1，原子置位 ODR0=1，无返回值）。
+    </div>
+  </div>
+
+  <div class="gallery-card">
+    <div class="card-title">
+      <span>直观图解：生活比喻与实物连线对照</span>
+      <span class="badge">图文并茂 · 离线可看</span>
+    </div>
+    <div class="gallery-grid">
+      <div class="fig-box">
+        <img src="images/water-valve-analogy.jpg" alt="水箱与水阀比喻推挽与开漏">
+        <p class="fig-cap"><strong>水箱水阀比喻：</strong>左屋为推挽（绿进水阀=P-MOS，蓝排水阀=N-MOS，切水极快但不可两屋硬顶）；右屋为开漏（顶阀拆除，靠屋外细橙色补水管=4.7kΩ 上拉电阻温和拉高，多设备并联排水绝不爆管）。</p>
+      </div>
+      <div class="fig-box">
+        <img src="images/stm32-gpio-modules.jpg" alt="STM32F103C8T6 连接 LED 与 OLED 模块示意">
+        <p class="fig-cap"><strong>实物选型对照：</strong>点亮面包板上的红灯 LED + 限流电阻，使用<strong>推挽输出</strong>（强推强拉）；右侧 I2C 通信的 OLED 屏幕模块（SDA/SCL），使用<strong>开漏输出 + 外部上拉</strong>实现安全线与。</p>
+      </div>
     </div>
   </div>
 </div>

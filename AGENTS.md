@@ -44,10 +44,17 @@
 - **按内容分块组织（一站式知识包）**：仓库按学习板块划分为 `01-c-basics/`、`02-stm32-baremetal/`、`03-freertos/`、`04-projects/`、`05-linux/`、`99-archive/`。
 - **知识点目录命名**：各板块下按知识点递增建英文目录 `NN-topic/`（两位数字，如 `01-gpio-pushpull-opendrain`、`02-key-debounce-timer-scan`）。每个知识点都是独立完整的一站式包：
   - `README.md`（学习任务、引脚连线与验收标准，不提前放答案源码）
+  - `images/`（生活比喻插画、实物外观图、官方参考手册或仿真/抓波真实截图，供笔记/动画/视频共用）
   - `animation.html`（离线交互实验动画）
   - `video/`（按需生成的 HyperFrames 中文微课工程与 `out.mp4`）
   - `code/`（学习者自己写的 Keil / GCC 工程）
   不再按 `weekNN/` 建零散周目录；自然周进度统一记入 `tracker/progress.md`。
+
+### 三源配图规范（严防 AI 画错电路）
+在讲解文档、`animation.html` 和 `video/` 中插入配图时，严格按来源分工：
+1. **AI 生图（`image-generator`）**：只用于画**生活比喻插画**与**硬件实物外观图**，统一浅暖米色扁平科普风；**严禁在 AI 生成图里画文字、引脚号或精确电路连线**（文字标注由 HTML/SVG 叠加）。
+2. **精准 SVG / Canvas**：凡带引脚编号、电流方向、时序波形、寄存器位的原理图，一律用代码精确绘制，确保 100% 电气准确。
+3. **真实素材优先**：学习者放入 `images/` 的官方参考手册框图、Proteus 仿真图、逻辑分析仪波形截图，优先嵌入讲解页面与微课视频。
 - **编译链路**：前期使用 Keil MDK，通过 `scripts/build.ps1 -Project <*.uvprojx 路径>` 命令行编译并分析 `build.log`。第 6 个月左右按路线图迁移至 `arm-none-eabi-gcc` + CMake + OpenOCD。
 - **Git 代理**：本机代理端口为 `http://127.0.0.1:1088`（推送 GitHub 走此代理，严禁硬编码旧端口）。
 

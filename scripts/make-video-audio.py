@@ -232,6 +232,23 @@ def copy_chinese_fonts(video_dir: Path):
     return copied
 
 
+def sync_topic_images(video_dir: Path):
+    """若上级知识点目录存在 images/，将其中的图片同步到 video/assets/images/。"""
+    src_dir = video_dir.parent / "images"
+    if not src_dir.is_dir():
+        return []
+    dst_dir = video_dir / "assets" / "images"
+    dst_dir.mkdir(parents=True, exist_ok=True)
+    synced = []
+    for img in sorted(src_dir.iterdir()):
+        if img.is_file() and img.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"}:
+            dst = dst_dir / img.name
+            if not dst.exists() or dst.stat().st_size != img.stat().st_size:
+                shutil.copy2(img, dst)
+            synced.append(f"assets/images/{img.name}")
+    return synced
+
+
 def main():
     parser = argparse.ArgumentParser(description="Generate edge_tts voiceover, SFX, preview audio & HyperFrames timeline metadata.")
     parser.add_argument("video_dir", help="Path to video project directory")
@@ -261,6 +278,7 @@ def main():
     audio_dir = video_dir / "assets" / "audio"
     audio_dir.mkdir(parents=True, exist_ok=True)
     fonts = copy_chinese_fonts(video_dir)
+    topic_images = sync_topic_images(video_dir)
 
     scenes_meta = []
     captions = []
@@ -339,6 +357,7 @@ def main():
         "rate": rate,
         "total_duration": round(cur_t, 2),
         "fonts": fonts,
+        "images": topic_images,
         "sfx": sfx_files,
         "scenes": scenes_meta,
         "captions": captions,
