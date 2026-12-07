@@ -16,3 +16,21 @@ x64/
 *.ilk
 *.pdb
 *.vcxproj.user
+
+# Keil MDK
+Objects/
+Listings/
+DebugConfig/
+*.uvguix.*
+build.log
+*.bak
+*.dep
+*.lst
+*.map
+*.o
+*.axf
+*.htm
+*.lnp
+*.crf
+*.d
+*.hex

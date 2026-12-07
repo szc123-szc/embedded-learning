@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>01 · STM32 GPIO 推挽输出 vs 开漏输出原理动画</title>
+<style>
+  :root {
+    --bg: #FFFDF9;
+    --header: #FBEFE2;
+    --panel: #FEFAF4;
+    --highlight: #F9F0E5;
+    --border: #EADFD0;
+    --text: #2D231A;
+    --muted: #786655;
+    --accent: #C85A17;
+    --on: #1E8E5A;
+    --off: #9E9489;
+    --high: #D14343;
+    --low: #2563EB;
+    --hiz: #B45309;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    padding: 16px;
+  }
+  .wrap { max-width: 1260px; margin: 0 auto; }
+  header {
+    background: var(--header);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  header h1 { font-size: 19px; color: var(--accent); }
+  header p { font-size: 13px; color: var(--muted); }
+  .controls {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .btn-group, .param-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  button {
+    background: var(--header);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  button:hover { background: var(--highlight); border-color: var(--accent); }
+  button.active { background: var(--accent); color: #FFF; border-color: var(--accent); }
+  label { font-size: 13px; color: var(--text); display: inline-flex; align-items: center; gap: 6px; }
+  select, input[type="range"] { accent-color: var(--accent); }
+  select {
+    padding: 4px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #FFF;
+    color: var(--text);
+    font-size: 13px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .card-title {
+    background: var(--header);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .badge {
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: var(--highlight);
+    border: 1px solid var(--border);
+    color: var(--accent);
+  }
+  .svg-box { padding: 10px; background: #FFF; }
+  svg { width: 100%; height: auto; display: block; }
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  pre {
+    padding: 10px 12px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12.5px;
+    line-height: 1.5;
+    overflow-x: auto;
+    background: var(--panel);
+  }
+  .code-line {
+    display: block;
+    padding: 1px 6px;
+    border-radius: 4px;
+    white-space: pre;
+  }
+  .code-line.current {
+    background: #FDE5CD;
+    border-left: 3px solid var(--accent);
+    font-weight: 700;
+  }
+  .reg-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .reg-table th, .reg-table td {
+    border-bottom: 1px solid var(--border);
+    padding: 7px 12px;
+    text-align: left;
+  }
+  .reg-table th { background: var(--header); width: 34%; font-weight: 600; }
+  .explain {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+  }
+  .explain h3 { font-size: 14px; color: var(--accent); margin-bottom: 6px; }
+  .explain p { font-size: 14px; margin-bottom: 8px; }
+  .symbols {
+    font-size: 12.5px;
+    color: var(--muted);
+    background: var(--highlight);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+  }
+  .pulse {
+    stroke-dasharray: 8 6;
+    animation: flow 0.9s linear infinite;
+  }
+  @keyframes flow {
+    from { stroke-dashoffset: 28; }
+    to { stroke-dashoffset: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>01 · STM32 GPIO 推挽输出 vs 开漏输出（对照 SPL 与 CRL/ODR 寄存器）</h1>
+      <p>理解 P-MOS / N-MOS 开关如何决定引脚电平、灌电流与拉电流，以及为什么 I2C 必须用开漏 + 上拉电阻</p>
+    </div>
+    <span class="badge">阶段 0 · GPIO 底层原理</span>
+  </header>
+
+  <div class="controls">
+    <div class="btn-group">
+      <button id="btnPlay">▶ 播放</button>
+      <button id="btnPrev">⏮ 上一步</button>
+      <button id="btnNext">⏭ 下一步</button>
+      <button id="btnReset">↺ 重置</button>
+      <label>速度 <input id="speed" type="range" min="0.5" max="2.5" step="0.5" value="1"><span id="speedLbl">1.0x</span></label>
+    </div>
+    <div class="param-group">
+      <label>模式:
+        <select id="modeSel">
+          <option value="PP">推挽输出 GPIO_Mode_Out_PP</option>
+          <option value="OD">开漏输出 GPIO_Mode_Out_OD</option>
+        </select>
+      </label>
+      <label>ODR 输出位:
+        <select id="odrSel">
+          <option value="1">1 (GPIO_SetBits)</option>
+          <option value="0">0 (GPIO_ResetBits)</option>
+        </select>
+      </label>
+      <label id="pullupWrap">
+        <input id="pullupChk" type="checkbox" checked> 接外部上拉电阻 (4.7kΩ → 3.3V)
+      </label>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="card-title">
+        <span>GPIO 输出级内部简化电路（PA0 为例）</span>
+        <span class="badge" id="pinBadge">PA0 = 3.3V (强高电平)</span>
+      </div>
+      <div class="svg-box">
+        <svg viewBox="0 0 640 430" xmlns="http://www.w3.org/2000/svg">
+          <!-- 电源与地 -->
+          <text x="310" y="24" text-anchor="middle" font-size="14" font-weight="bold" fill="#D14343">VDD = 3.3V</text>
+          <line x1="250" y1="32" x2="370" y2="32" stroke="#D14343" stroke-width="3"/>
+          <line x1="310" y1="32" x2="310" y2="74" stroke="#555" stroke-width="2.5"/>
+
+          <!-- 寄存器 ODR 与输出控制 -->
+          <rect x="20" y="160" width="118" height="72" rx="8" fill="#FBEFE2" stroke="#EADFD0" stroke-width="2"/>
+          <text x="79" y="186" text-anchor="middle" font-size="13" font-weight="bold" fill="#2D231A">GPIOA->ODR</text>
+          <text id="svgOdrVal" x="79" y="212" text-anchor="middle" font-size="16" font-weight="bold" fill="#C85A17">Bit 0 = 1</text>
+
+          <rect x="168" y="162" width="90" height="68" rx="8" fill="#FEFAF4" stroke="#EADFD0" stroke-width="2"/>
+          <text x="213" y="188" text-anchor="middle" font-size="12" font-weight="bold" fill="#2D231A">输出控制</text>
+          <text id="svgCtrlTxt" x="213" y="210" text-anchor="middle" font-size="11" fill="#786655">推挽模式</text>
+
+          <line x1="138" y1="196" x2="168" y2="196" stroke="#555" stroke-width="2.5"/>
+
+          <!-- 控制线到 P-MOS 和 N-MOS -->
+          <path id="wireGateP" d="M213 162 L213 115 L270 115" fill="none" stroke="#9E9489" stroke-width="2.5"/>
+          <path id="wireGateN" d="M213 230 L213 285 L270 285" fill="none" stroke="#9E9489" stroke-width="2.5"/>
+
+          <!-- P-MOS -->
+          <rect id="pmosBox" x="270" y="74" width="106" height="80" rx="8" fill="#F3F4F6" stroke="#9E9489" stroke-width="2.5"/>
+          <text x="323" y="98" text-anchor="middle" font-size="13" font-weight="bold" fill="#2D231A">P-MOS 管</text>
+          <text x="323" y="117" text-anchor="middle" font-size="11" fill="#786655">高侧开关(接 3.3V)</text>
+          <text id="pmosState" x="323" y="140" text-anchor="middle" font-size="13" font-weight="bold" fill="#1E8E5A">导通 (ON)</text>
+
+          <!-- 中间节点到 PA0 引脚 -->
+          <line x1="310" y1="154" x2="310" y2="245" stroke="#555" stroke-width="2.5"/>
+          <circle cx="310" cy="200" r="5" fill="#C85A17"/>
+          <line x1="310" y1="200" x2="475" y2="200" stroke="#555" stroke-width="3"/>
+
+          <!-- 电流动画线 -->
+          <path id="flowHigh" d="M310 35 L310 200 L475 200" fill="none" stroke="#D14343" stroke-width="4" opacity="0"/>
+          <path id="flowLow" d="M475 200 L310 200 L310 365" fill="none" stroke="#2563EB" stroke-width="4" opacity="0"/>
+          <path id="flowPullup" d="M515 62 L515 200 L485 200" fill="none" stroke="#D14343" stroke-width="3" opacity="0"/>
+
+          <!-- N-MOS -->
+          <rect id="nmosBox" x="270" y="245" width="106" height="80" rx="8" fill="#F3F4F6" stroke="#9E9489" stroke-width="2.5"/>
+          <text x="323" y="269" text-anchor="middle" font-size="13" font-weight="bold" fill="#2D231A">N-MOS 管</text>
+          <text x="323" y="288" text-anchor="middle" font-size="11" fill="#786655">低侧开关(接 GND)</text>
+          <text id="nmosState" x="323" y="311" text-anchor="middle" font-size="13" font-weight="bold" fill="#9E9489">截止 (OFF)</text>
+
+          <!-- 地线 -->
+          <line x1="310" y1="325" x2="310" y2="368" stroke="#555" stroke-width="2.5"/>
+          <line x1="286" y1="368" x2="334" y2="368" stroke="#2563EB" stroke-width="3"/>
+          <line x1="296" y1="376" x2="324" y2="376" stroke="#2563EB" stroke-width="2.5"/>
+          <text x="310" y="398" text-anchor="middle" font-size="13" font-weight="bold" fill="#2563EB">VSS = GND (0V)</text>
+
+          <!-- 芯片边界虚线 -->
+          <rect x="10" y="48" width="445" height="362" rx="12" fill="none" stroke="#EADFD0" stroke-width="2" stroke-dasharray="6 4"/>
+          <text x="26" y="70" font-size="12" fill="#786655">STM32 芯片内部</text>
+
+          <!-- PA0 引脚 -->
+          <rect x="440" y="182" width="48" height="36" rx="6" fill="#FBEFE2" stroke="#C85A17" stroke-width="2.5"/>
+          <text x="464" y="205" text-anchor="middle" font-size="14" font-weight="bold" fill="#C85A17">PA0</text>
+
+          <!-- 外部上拉电阻电路 -->
+          <g id="extPullupGrp">
+            <text x="540" y="54" text-anchor="middle" font-size="12" font-weight="bold" fill="#D14343">外部 3.3V</text>
+            <line x1="540" y1="62" x2="540" y2="92" stroke="#D14343" stroke-width="2.5"/>
+            <rect x="528" y="92" width="24" height="54" rx="4" fill="#FEFAF4" stroke="#C85A17" stroke-width="2"/>
+            <text x="572" y="124" font-size="12" fill="#786655">4.7kΩ</text>
+            <line x1="540" y1="146" x2="540" y2="200" stroke="#555" stroke-width="2.5"/>
+            <line x1="488" y1="200" x2="540" y2="200" stroke="#555" stroke-width="2.5"/>
+            <circle cx="540" cy="200" r="4" fill="#555"/>
+          </g>
+
+          <!-- 外部电平指示灯 -->
+          <line x1="488" y1="200" x2="570" y2="200" stroke="#555" stroke-width="2.5"/>
+          <circle id="pinLed" cx="595" cy="200" r="22" fill="#D14343" stroke="#2D231A" stroke-width="2"/>
+          <text id="pinLedTxt" x="595" y="205" text-anchor="middle" font-size="12" font-weight="bold" fill="#FFF">3.3V</text>
+          <text x="595" y="242" text-anchor="middle" font-size="12" fill="#786655">外部负载/总线</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <div class="card-title">
+          <span>同步代码面板（SPL 标准库 · 左花括号独立占行）</span>
+          <span class="badge" id="stepBadge">步骤 1 / 4</span>
+        </div>
+        <pre id="codeBlock"></pre>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>寄存器与引脚实时状态</span></div>
+        <table class="reg-table">
+          <tr><th>RCC_APB2ENR</th><td id="regRcc">IOPAEN = 1（开启 GPIOA 时钟）</td></tr>
+          <tr><th>GPIOA->CRL (Pin0)</th><td id="regCrl">CNF0[1:0]=00, MODE0[1:0]=11 (推挽 50MHz)</td></tr>
+          <tr><th>GPIOA->ODR</th><td id="regOdr">0x0001 (Bit0 = 1)</td></tr>
+          <tr><th>P-MOS / N-MOS</th><td id="regMos">P-MOS 导通，N-MOS 截止</td></tr>
+          <tr><th>PA0 输出特性</th><td id="regPin">强上拉输出 3.3V（可对外提供拉电流）</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="explain">
+    <h3 id="expTitle">步骤说明</h3>
+    <p id="expBody"></p>
+    <div class="symbols">
+      <strong>自定义与核心符号说明：</strong>
+      <code>GPIO_InitStructure</code>（<code>GPIO_InitTypeDef</code> 结构体变量，用于配置引脚号、模式和速率）；
+      <code>GPIO_Mode_Out_PP</code>（推挽输出枚举，P-MOS 与 N-MOS 交替工作）；
+      <code>GPIO_Mode_Out_OD</code>（开漏输出枚举，P-MOS 永远断开，仅 N-MOS 工作）；
+      <code>GPIO_SetBits(GPIOA, GPIO_Pin_0)</code>（向 <code>GPIOA-&gt;BSRR</code> 低 16 位写 1，原子置位 ODR0=1，无返回值）。
+    </div>
+  </div>
+</div>
+
+<script>
+const STEPS = [
+  {
+    title: "步骤 1：开启 GPIOA 外设时钟（RCC）",
+    line: 2,
+    mode: "PP", odr: "1", pullup: false,
+    body: "STM32 为省电默认关闭所有外设时钟。必须先通过 RCC_APB2PeriphClockCmd 使能 GPIOA 时钟，否则后续写 CRL/ODR 寄存器全部无效（这是 51 单片机没有的概念）。"
+  },
+  {
+    title: "步骤 2：配置推挽输出（GPIO_Mode_Out_PP）并输出高电平 ODR=1",
+    line: 7,
+    mode: "PP", odr: "1", pullup: false,
+    body: "推挽模式下写入 ODR0=1：上方 P-MOS 导通、下方 N-MOS 截止，PA0 直接连通内部 3.3V，驱动能力强，适合直接点亮 LED 或驱动蜂鸣器。"
+  },
+  {
+    title: "步骤 3：推挽输出低电平（GPIO_ResetBits → ODR=0）",
+    line: 10,
+    mode: "PP", odr: "0", pullup: false,
+    body: "写入 ODR0=0：上方 P-MOS 截止、下方 N-MOS 导通，PA0 被强拉到 GND（0V），外部电流可以灌入芯片内部。"
+  },
+  {
+    title: "步骤 4：切换开漏输出（GPIO_Mode_Out_OD）且 ODR=1（无上拉 vs 有上拉）",
+    line: 13,
+    mode: "OD", odr: "1", pullup: true,
+    body: "开漏模式下 P-MOS 永远断开！当 ODR0=1 时 N-MOS 也截止，芯片内部不输出电压，处于高阻态；若外接上拉电阻，引脚被温和拉到 3.3V（多个设备并联也不会电源短路，正是 I2C 线与的基础）。"
+  }
+];
+
+const CODE_LINES = [
+  "void GPIO_Demo_Config(void)",
+  "{",
+  "    RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOA, ENABLE);",
+  "    GPIO_InitTypeDef GPIO_InitStructure;",
+  "    GPIO_InitStructure.GPIO_Pin = GPIO_Pin_0;",
+  "    GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;",
+  "    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Out_PP;",
+  "    GPIO_Init(GPIOA, &GPIO_InitStructure);",
+  "    GPIO_SetBits(GPIOA, GPIO_Pin_0);   /* ODR0 = 1 */",
+  "    Delay_ms(500);",
+  "    GPIO_ResetBits(GPIOA, GPIO_Pin_0); /* ODR0 = 0 */",
+  "    /* 若改用开漏（如 I2C 总线或电平兼容）： */",
+  "    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Out_OD;",
+  "    GPIO_Init(GPIOA, &GPIO_InitStructure);",
+  "}"
+];
+
+let stepIdx = 0;
+let playing = false;
+let timer = null;
+
+const modeSel = document.getElementById("modeSel");
+const odrSel = document.getElementById("odrSel");
+const pullupChk = document.getElementById("pullupChk");
+const speedEl = document.getElementById("speed");
+
+function renderCode(activeLine) {
+  const pre = document.getElementById("codeBlock");
+  pre.innerHTML = CODE_LINES.map((txt, i) => {
+    const cls = i === activeLine ? "code-line current" : "code-line";
+    return `<span class="${cls}">${String(i + 1).padStart(2, " ")} | ${txt.replace(/</g, "&lt;")}</span>`;
+  }).join("");
+}
+
+function renderCircuit(mode, odr, pullup) {
+  const isPP = mode === "PP";
+  const isHigh = odr === "1";
+
+  document.getElementById("svgOdrVal").textContent = `Bit 0 = ${odr}`;
+  document.getElementById("svgCtrlTxt").textContent = isPP ? "推挽 (P+N)" : "开漏 (P禁用)";
+  document.getElementById("extPullupGrp").style.opacity = pullup ? "1" : "0.18";
+
+  const pmosOn = isPP && isHigh;
+  const nmosOn = !isHigh;
+
+  const pBox = document.getElementById("pmosBox");
+  const nBox = document.getElementById("nmosBox");
+  const pTxt = document.getElementById("pmosState");
+  const nTxt = document.getElementById("nmosState");
+
+  pBox.setAttribute("fill", pmosOn ? "#DCFCE7" : (isPP ? "#F3F4F6" : "#FEF2F2"));
+  pBox.setAttribute("stroke", pmosOn ? "#1E8E5A" : "#9E9489");
+  pTxt.textContent = isPP ? (pmosOn ? "导通 (ON)" : "截止 (OFF)") : "永久断开";
+  pTxt.setAttribute("fill", pmosOn ? "#1E8E5A" : "#9E9489");
+
+  nBox.setAttribute("fill", nmosOn ? "#DBEAFE" : "#F3F4F6");
+  nBox.setAttribute("stroke", nmosOn ? "#2563EB" : "#9E9489");
+  nTxt.textContent = nmosOn ? "导通 (ON)" : "截止 (OFF)";
+  nTxt.setAttribute("fill", nmosOn ? "#2563EB" : "#9E9489");
+
+  const flowHigh = document.getElementById("flowHigh");
+  const flowLow = document.getElementById("flowLow");
+  const flowPull = document.getElementById("flowPullup");
+
+  flowHigh.setAttribute("opacity", pmosOn ? "1" : "0");
+  flowHigh.setAttribute("class", pmosOn ? "pulse" : "");
+  flowLow.setAttribute("opacity", nmosOn ? "1" : "0");
+  flowLow.setAttribute("class", nmosOn ? "pulse" : "");
+
+  const pullupActive = !isPP && isHigh && pullup;
+  flowPull.setAttribute("opacity", pullupActive ? "1" : "0");
+  flowPull.setAttribute("class", pullupActive ? "pulse" : "");
+
+  const led = document.getElementById("pinLed");
+  const ledTxt = document.getElementById("pinLedTxt");
+  const pinBadge = document.getElementById("pinBadge");
+  const regCrl = document.getElementById("regCrl");
+  const regOdr = document.getElementById("regOdr");
+  const regMos = document.getElementById("regMos");
+  const regPin = document.getElementById("regPin");
+
+  regCrl.textContent = isPP
+    ? "CNF0[1:0]=00, MODE0[1:0]=11 (推挽 50MHz)"
+    : "CNF0[1:0]=01, MODE0[1:0]=11 (开漏 50MHz)";
+  regOdr.textContent = isHigh ? "0x0001 (Bit0 = 1)" : "0x0000 (Bit0 = 0)";
+
+  if (pmosOn) {
+    led.setAttribute("fill", "#D14343");
+    ledTxt.textContent = "3.3V";
+    pinBadge.textContent = "PA0 = 3.3V（推挽强高）";
+    regMos.textContent = "P-MOS 导通，N-MOS 截止";
+    regPin.textContent = "强上拉输出 3.3V，可直接对外拉电流";
+  } else if (nmosOn) {
+    led.setAttribute("fill", "#2563EB");
+    ledTxt.textContent = "0V";
+    pinBadge.textContent = "PA0 = 0V（强低电平）";
+    regMos.textContent = isPP ? "P-MOS 截止，N-MOS 导通" : "P-MOS 禁用，N-MOS 导通";
+    regPin.textContent = "强下拉到 GND（0V），可吸收外部灌电流";
+  } else if (pullup) {
+    led.setAttribute("fill", "#EA580C");
+    ledTxt.textContent = "3.3V";
+    pinBadge.textContent = "PA0 = 3.3V（弱上拉）";
+    regMos.textContent = "P-MOS 禁用，N-MOS 截止";
+    regPin.textContent = "外部上拉电阻拉至 3.3V（线与安全，适合 I2C）";
+  } else {
+    led.setAttribute("fill", "#9E9489");
+    ledTxt.textContent = "高阻";
+    pinBadge.textContent = "PA0 = 悬空高阻态 (Hi-Z)";
+    regMos.textContent = "P-MOS 禁用，N-MOS 截止";
+    regPin.textContent = "电平不确定！开漏输出高电平必须外接上拉电阻";
+  }
+}
+
+function applyStep(idx) {
+  stepIdx = (idx + STEPS.length) % STEPS.length;
+  const s = STEPS[stepIdx];
+  modeSel.value = s.mode;
+  odrSel.value = s.odr;
+  pullupChk.checked = s.pullup;
+  document.getElementById("stepBadge").textContent = `步骤 ${stepIdx + 1} / ${STEPS.length}`;
+  document.getElementById("expTitle").textContent = s.title;
+  document.getElementById("expBody").textContent = s.body;
+  renderCode(s.line);
+  renderCircuit(s.mode, s.odr, s.pullup);
+}
+
+function syncManual() {
+  stopPlay();
+  renderCircuit(modeSel.value, odrSel.value, pullupChk.checked);
+  document.getElementById("expTitle").textContent = "手动参数探索模式";
+  document.getElementById("expBody").textContent =
+    modeSel.value === "OD" && odrSel.value === "1" && !pullupChk.checked
+      ? "注意：当前为开漏输出且 ODR=1、又取消了外部上拉，引脚处于悬空高阻态！实际电路如果不接上拉，电压既不是稳定高也不是稳定低。"
+      : "已按当前选择的模式、ODR 与外部上拉状态实时刷新电路。";
+}
+
+function stopPlay() {
+  playing = false;
+  clearInterval(timer);
+  document.getElementById("btnPlay").textContent = "▶ 播放";
+  document.getElementById("btnPlay").classList.remove("active");
+}
+
+function startPlay() {
+  playing = true;
+  document.getElementById("btnPlay").textContent = "⏸ 暂停";
+  document.getElementById("btnPlay").classList.add("active");
+  clearInterval(timer);
+  const ms = Math.round(2400 / parseFloat(speedEl.value));
+  timer = setInterval(() => applyStep(stepIdx + 1), ms);
+}
+
+document.getElementById("btnPlay").onclick = () => playing ? stopPlay() : startPlay();
+document.getElementById("btnNext").onclick = () => { stopPlay(); applyStep(stepIdx + 1); };
+document.getElementById("btnPrev").onclick = () => { stopPlay(); applyStep(stepIdx - 1); };
+document.getElementById("btnReset").onclick = () => { stopPlay(); applyStep(0); };
+speedEl.oninput = () => {
+  document.getElementById("speedLbl").textContent = `${parseFloat(speedEl.value).toFixed(1)}x`;
+  if (playing) startPlay();
+};
+modeSel.onchange = syncManual;
+odrSel.onchange = syncManual;
+pullupChk.onchange = syncManual;
+
+applyStep(0);
+</script>
+</body>
+</html>

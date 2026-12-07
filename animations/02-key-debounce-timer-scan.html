@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>02 · 按键机械抖动与 1ms 定时器扫描状态机动画</title>
+<style>
+  :root {
+    --bg: #FFFDF9;
+    --header: #FBEFE2;
+    --panel: #FEFAF4;
+    --highlight: #F9F0E5;
+    --border: #EADFD0;
+    --text: #2D231A;
+    --muted: #786655;
+    --accent: #C85A17;
+    --good: #1E8E5A;
+    --bad: #D14343;
+    --blue: #2563EB;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    padding: 16px;
+  }
+  .wrap { max-width: 1260px; margin: 0 auto; }
+  header {
+    background: var(--header);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  header h1 { font-size: 19px; color: var(--accent); }
+  header p { font-size: 13px; color: var(--muted); }
+  .controls {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .btn-group, .param-group { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  button {
+    background: var(--header);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  button:hover { background: var(--highlight); border-color: var(--accent); }
+  button.active { background: var(--accent); color: #FFF; border-color: var(--accent); }
+  label { font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+  input[type="range"] { accent-color: var(--accent); }
+  .grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .card-title {
+    background: var(--header);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .badge {
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: var(--highlight);
+    border: 1px solid var(--border);
+    color: var(--accent);
+  }
+  .canvas-wrap { padding: 12px; background: #FFF; }
+  canvas { width: 100%; height: auto; display: block; border: 1px solid var(--border); border-radius: 6px; }
+  .compare-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 12px;
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+  }
+  .cmp {
+    background: #FFF;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+  }
+  .cmp strong { display: block; margin-bottom: 4px; }
+  .bar-bg {
+    height: 12px;
+    background: #EFE7DC;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .bar-fill { height: 100%; transition: width 0.2s; }
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  pre {
+    padding: 10px 12px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12px;
+    line-height: 1.48;
+    overflow-x: auto;
+    background: var(--panel);
+  }
+  .code-line { display: block; padding: 1px 6px; border-radius: 4px; white-space: pre; }
+  .code-line.current { background: #FDE5CD; border-left: 3px solid var(--accent); font-weight: 700; }
+  .state-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .state-table th, .state-table td {
+    border-bottom: 1px solid var(--border);
+    padding: 7px 12px;
+    text-align: left;
+  }
+  .state-table th { background: var(--header); width: 38%; }
+  .explain {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+  }
+  .explain h3 { font-size: 14px; color: var(--accent); margin-bottom: 6px; }
+  .explain p { font-size: 14px; margin-bottom: 8px; }
+  .symbols {
+    font-size: 12.5px;
+    color: var(--muted);
+    background: var(--highlight);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>02 · 按键机械抖动 &amp; 1ms 定时器扫描状态机（非阻塞消抖）</h1>
+      <p>看清金属弹片 5~15ms 抖动波形，以及定时器采样 + 计数器如何既稳定消抖又不卡死 CPU</p>
+    </div>
+    <span class="badge">阶段 0 · 工程化按键扫描</span>
+  </header>
+
+  <div class="controls">
+    <div class="btn-group">
+      <button id="btnPlay">▶ 播放</button>
+      <button id="btnPrev">⏮ 上 1ms</button>
+      <button id="btnNext">⏭ 下 1ms</button>
+      <button id="btnReset">↺ 重置</button>
+      <label>速度 <input id="speed" type="range" min="0.5" max="3" step="0.5" value="1"><span id="speedLbl">1.0x</span></label>
+    </div>
+    <div class="param-group">
+      <label>抖动时长(ms): <input id="bounceSlider" type="range" min="4" max="14" step="1" value="8"><strong id="bounceLbl">8 ms</strong></label>
+      <label>稳定阈值 N(次): <input id="threshSlider" type="range" min="3" max="15" step="1" value="10"><strong id="threshLbl">10 次</strong></label>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="card-title">
+        <span>GPIO 输入电平波形 &amp; 1ms 定时器采样点（低电平按下）</span>
+        <span class="badge" id="timeBadge">t = 0 ms</span>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="wave" width="660" height="270"></canvas>
+      </div>
+      <div class="compare-box">
+        <div class="cmp">
+          <strong style="color:#D14343;">❌ 死等方案：if(按下) { Delay_ms(20); }</strong>
+          <span>CPU 在原地空转 20ms，期间串口、数码管刷新全部停摆！</span>
+          <div class="bar-bg"><div id="barDelay" class="bar-fill" style="width:100%;background:#D14343;"></div></div>
+          <small id="txtDelay">消抖期间 CPU 阻塞占用：100%</small>
+        </div>
+        <div class="cmp">
+          <strong style="color:#1E8E5A;">✅ 工程方案：1ms 定时中断 + 状态机/计数器</strong>
+          <span>每次中断只执行几微秒（读引脚 + 更新 cnt），其余 99% CPU 自由干正事。</span>
+          <div class="bar-bg"><div id="barTimer" class="bar-fill" style="width:1%;background:#1E8E5A;"></div></div>
+          <small id="txtTimer">单次中断耗时占用：&lt; 1%</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="card">
+        <div class="card-title">
+          <span>TIM2 1ms 中断扫描代码（SPL · 左花括号独立占行）</span>
+          <span class="badge" id="stateBadge">状态: KEY_IDLE</span>
+        </div>
+        <pre id="codeBlock"></pre>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>变量与标志位实时监视</span></div>
+        <table class="state-table">
+          <tr><th>当前时刻 t</th><td id="vTime">0 ms</td></tr>
+          <tr><th>GPIO_ReadInputDataBit</th><td id="vPin">1 (未按下 / 上拉高电平)</td></tr>
+          <tr><th>g_key_state（状态机）</th><td id="vState">KEY_IDLE (0)</td></tr>
+          <tr><th>s_stable_cnt（消抖计数）</th><td id="vCnt">0 / 10</td></tr>
+          <tr><th>g_key_pressed_flag（事件）</th><td id="vFlag">0（无新按下事件）</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="explain">
+    <h3 id="expTitle">当前采样分析</h3>
+    <p id="expBody"></p>
+    <div class="symbols">
+      <strong>自定义符号说明：</strong>
+      <code>KEY_STATE_T</code>（按键状态枚举：<code>KEY_IDLE</code> 释放、<code>KEY_DEBOUNCE</code> 消抖确认中、<code>KEY_PRESSED</code> 已确认按下、<code>KEY_WAIT_RELEASE</code> 等松手）；
+      <code>s_stable_cnt</code>（静态计数变量，记录连续采样到低电平的 1ms 次数，一旦抖动回到高电平立即清零）；
+      <code>g_key_pressed_flag</code>（<code>volatile uint8_t</code> 全局事件标志，由 1ms 中断置 1，主循环读取并清零，参数无、无返回值）；
+      <code>Key_Scan_1ms(void)</code>（在 1ms 定时器中断中调用的非阻塞状态机扫描函数，无参数、无返回值）。
+    </div>
+  </div>
+</div>
+
+<script>
+const CODE_LINES = [
+  "void Key_Scan_1ms(void)",
+  "{",
+  "    uint8_t raw = GPIO_ReadInputDataBit(GPIOB, GPIO_Pin_1);",
+  "    switch (g_key_state)",
+  "    {",
+  "        case KEY_IDLE:",
+  "            if (raw == 0)",
+  "            {",
+  "                s_stable_cnt = 1;",
+  "                g_key_state = KEY_DEBOUNCE;",
+  "            }",
+  "            break;",
+  "        case KEY_DEBOUNCE:",
+  "            if (raw == 0)",
+  "            {",
+  "                if (++s_stable_cnt >= KEY_DEBOUNCE_MS)",
+  "                {",
+  "                    g_key_state = KEY_PRESSED;",
+  "                    g_key_pressed_flag = 1; /* 通知主循环 */",
+  "                }",
+  "            }",
+  "            else",
+  "            {",
+  "                s_stable_cnt = 0;",
+  "                g_key_state = KEY_IDLE;",
+  "            }",
+  "            break;",
+  "        case KEY_PRESSED:",
+  "            if (raw == 1)",
+  "            {",
+  "                g_key_state = KEY_IDLE;",
+  "                s_stable_cnt = 0;",
+  "            }",
+  "            break;",
+  "    }",
+  "}"
+];
+
+const TOTAL_MS = 45;
+let bounceMs = 8;
+let thresh = 10;
+let curT = 0;
+let playing = false;
+let timer = null;
+
+function getRawSignal(t) {
+  // t: 0..4 idle(1), 5..(5+bounceMs-1) bouncing, (5+bounceMs)..34 pressed(0), 35..38 release bounce, 39..45 idle(1)
+  if (t < 5) return 1;
+  if (t < 5 + bounceMs) {
+    // deterministic realistic bounce pattern
+    return (t % 2 === 0 || t === 5 + bounceMs - 2) ? 1 : 0;
+  }
+  if (t < 35) return 0;
+  if (t < 39) return (t % 2 === 1) ? 0 : 1;
+  return 1;
+}
+
+function simulateUpTo(targetT) {
+  let state = "KEY_IDLE";
+  let cnt = 0;
+  let flag = 0;
+  let line = 2;
+  let msg = "等待按键动作（引脚持续高电平 1）。";
+  const history = [];
+
+  for (let t = 0; t <= targetT; t++) {
+    const raw = getRawSignal(t);
+    flag = 0;
+    if (state === "KEY_IDLE") {
+      if (raw === 0) {
+        cnt = 1;
+        state = "KEY_DEBOUNCE";
+        line = 9;
+        msg = `t=${t}ms：首次采样到低电平 0，不急着认定按下，切入 KEY_DEBOUNCE，cnt=1。`;
+      } else {
+        line = 6;
+        msg = `t=${t}ms：引脚为高电平 1，保持 KEY_IDLE。`;
+      }
+    } else if (state === "KEY_DEBOUNCE") {
+      if (raw === 0) {
+        cnt++;
+        if (cnt >= thresh) {
+          state = "KEY_PRESSED";
+          flag = 1;
+          line = 18;
+          msg = `t=${t}ms：已连续 ${cnt} 次（达到阈值 ${thresh}ms）采样到低电平！确认有效按下，置位 g_key_pressed_flag = 1。`;
+        } else {
+          line = 15;
+          msg = `t=${t}ms：持续稳定低电平，cnt 累加到 ${cnt} / ${thresh}，继续观察。`;
+        }
+      } else {
+        cnt = 0;
+        state = "KEY_IDLE";
+        line = 23;
+        msg = `t=${t}ms：遭遇机械抖动回弹到高电平 1！计数器清零并退回 KEY_IDLE，成功过滤掉抖动毛刺。`;
+      }
+    } else if (state === "KEY_PRESSED") {
+      if (raw === 1) {
+        state = "KEY_IDLE";
+        cnt = 0;
+        line = 30;
+        msg = `t=${t}ms：检测到按键松开（电平回到 1），复位回 KEY_IDLE 准备下一次按键。`;
+      } else {
+        line = 28;
+        msg = `t=${t}ms：按键保持按住状态（KEY_PRESSED），不会重复触发点击事件。`;
+      }
+    }
+    history.push({ t, raw, state, cnt, flag, line, msg });
+  }
+  return history;
+}
+
+function renderCode(activeLine) {
+  const pre = document.getElementById("codeBlock");
+  pre.innerHTML = CODE_LINES.map((txt, i) => {
+    const cls = i === activeLine ? "code-line current" : "code-line";
+    return `<span class="${cls}">${String(i + 1).padStart(2, " ")} | ${txt.replace(/</g, "&lt;")}</span>`;
+  }).join("");
+}
+
+function drawWave(history) {
+  const canvas = document.getElementById("wave");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const padL = 52, padR = 20, padT = 32, padB = 40;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const yHigh = padT + 25;
+  const yLow = padT + plotH - 35;
+
+  // 背景分区标注：抖动区
+  const xBounceStart = padL + (5 / TOTAL_MS) * plotW;
+  const xBounceEnd = padL + ((5 + bounceMs) / TOTAL_MS) * plotW;
+  ctx.fillStyle = "rgba(209, 67, 67, 0.09)";
+  ctx.fillRect(xBounceStart, padT, xBounceEnd - xBounceStart, plotH);
+  ctx.fillStyle = "#D14343";
+  ctx.font = "11px Microsoft YaHei";
+  ctx.fillText(`按下抖动区 (${bounceMs}ms)`, xBounceStart + 4, padT + 14);
+
+  // 网格与坐标轴
+  ctx.strokeStyle = "#EADFD0";
+  ctx.lineWidth = 1;
+  for (let t = 0; t <= TOTAL_MS; t += 5) {
+    const x = padL + (t / TOTAL_MS) * plotW;
+    ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
+    ctx.fillStyle = "#786655";
+    ctx.fillText(`${t}ms`, x - 10, H - 14);
+  }
+  ctx.fillStyle = "#2D231A";
+  ctx.fillText("3.3V (1)", 6, yHigh + 4);
+  ctx.fillText("0V (0)", 12, yLow + 4);
+
+  // 完整参考波形（浅灰）
+  ctx.strokeStyle = "#CBD5E1";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let t = 0; t <= TOTAL_MS; t++) {
+    const x = padL + (t / TOTAL_MS) * plotW;
+    const y = getRawSignal(t) === 1 ? yHigh : yLow;
+    if (t === 0) ctx.moveTo(x, y);
+    else {
+      const prevY = getRawSignal(t - 1) === 1 ? yHigh : yLow;
+      ctx.lineTo(x, prevY);
+      ctx.lineTo(x, y);
+    }
+  }
+  ctx.stroke();
+
+  // 已走过波形（橙色）与采样点
+  ctx.strokeStyle = "#C85A17";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  for (let i = 0; i < history.length; i++) {
+    const h = history[i];
+    const x = padL + (h.t / TOTAL_MS) * plotW;
+    const y = h.raw === 1 ? yHigh : yLow;
+    if (i === 0) ctx.moveTo(x, y);
+    else {
+      const prevY = history[i - 1].raw === 1 ? yHigh : yLow;
+      ctx.lineTo(x, prevY);
+      ctx.lineTo(x, y);
+    }
+  }
+  ctx.stroke();
+
+  // 采样圆点与确认事件星标
+  history.forEach((h) => {
+    const x = padL + (h.t / TOTAL_MS) * plotW;
+    const y = h.raw === 1 ? yHigh : yLow;
+    ctx.beginPath();
+    ctx.arc(x, y, h.t === curT ? 6 : 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = h.flag ? "#1E8E5A" : (h.t === curT ? "#2563EB" : "#C85A17");
+    ctx.fill();
+    if (h.flag) {
+      ctx.fillStyle = "#1E8E5A";
+      ctx.font = "bold 12px Microsoft YaHei";
+      ctx.fillText("★ 触发有效按下!", x - 20, yLow + 22);
+    }
+  });
+}
+
+function render() {
+  const history = simulateUpTo(curT);
+  const cur = history[history.length - 1];
+  drawWave(history);
+  renderCode(cur.line);
+
+  document.getElementById("timeBadge").textContent = `t = ${cur.t} ms`;
+  document.getElementById("stateBadge").textContent = `状态: ${cur.state}`;
+  document.getElementById("vTime").textContent = `${cur.t} ms`;
+  document.getElementById("vPin").textContent = cur.raw === 1 ? "1 (未按下 / 高电平)" : "0 (低电平)";
+  document.getElementById("vState").textContent = cur.state;
+  document.getElementById("vCnt").textContent = `${cur.cnt} / ${thresh}`;
+  document.getElementById("vFlag").textContent = cur.flag ? "1 ★（有效按下事件触发！）" : "0（无新事件）";
+  document.getElementById("expBody").textContent = cur.msg;
+}
+
+function stopPlay() {
+  playing = false;
+  clearInterval(timer);
+  document.getElementById("btnPlay").textContent = "▶ 播放";
+  document.getElementById("btnPlay").classList.remove("active");
+}
+
+function startPlay() {
+  playing = true;
+  document.getElementById("btnPlay").textContent = "⏸ 暂停";
+  document.getElementById("btnPlay").classList.add("active");
+  clearInterval(timer);
+  const ms = Math.round(350 / parseFloat(document.getElementById("speed").value));
+  timer = setInterval(() => {
+    curT = (curT + 1) % (TOTAL_MS + 1);
+    render();
+  }, ms);
+}
+
+document.getElementById("btnPlay").onclick = () => playing ? stopPlay() : startPlay();
+document.getElementById("btnNext").onclick = () => { stopPlay(); curT = Math.min(TOTAL_MS, curT + 1); render(); };
+document.getElementById("btnPrev").onclick = () => { stopPlay(); curT = Math.max(0, curT - 1); render(); };
+document.getElementById("btnReset").onclick = () => { stopPlay(); curT = 0; render(); };
+
+document.getElementById("speed").oninput = (e) => {
+  document.getElementById("speedLbl").textContent = `${parseFloat(e.target.value).toFixed(1)}x`;
+  if (playing) startPlay();
+};
+document.getElementById("bounceSlider").oninput = (e) => {
+  bounceMs = parseInt(e.target.value, 10);
+  document.getElementById("bounceLbl").textContent = `${bounceMs} ms`;
+  render();
+};
+document.getElementById("threshSlider").oninput = (e) => {
+  thresh = parseInt(e.target.value, 10);
+  document.getElementById("threshLbl").textContent = `${thresh} 次`;
+  render();
+};
+
+render();
+</script>
+</body>
+</html>
