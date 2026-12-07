@@ -16,7 +16,7 @@
 | [05-linux/](05-linux/README.md) | WSL 下 Linux 应用开发入门与求职面试准备 | 阶段 4 ~ 5 |
 | [99-archive/](99-archive/) | 历史 Keil / Proteus 旧工程归档（只读参考） | — |
 | [tracker/](tracker/roadmap.md) | 总路线图（`roadmap.md`）、当前进度（`progress.md`）、错题本（`mistakes.md`） | 全程追踪 |
-| [scripts/](scripts/build.ps1) | Keil 编译脚本（`build.ps1`）与中文配音时间轴脚本（`make-video-audio.py`） | 工具脚本 |
+| [scripts/](scripts/build.ps1) | Keil 编译（`build.ps1`）、配音与音效（`make-video-audio.py`）、MP4 章节书签（`add-mp4-chapters.py`） | 工具脚本 |
 
 ---
 

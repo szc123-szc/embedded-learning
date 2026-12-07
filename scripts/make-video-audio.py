@@ -56,8 +56,25 @@ _PRON_PATTERN = re.compile(
 )
 
 
+def normalize_for_tts_with_log(text: str):
+    """返回 (替换后的口播文本, 去重的 [(原词, 读音), ...] 列表)。"""
+    hits = []
+    seen = set()
+
+    def _rep(match):
+        orig = match.group(1)
+        spoken = TTS_PRONUNCIATION_MAP[orig]
+        if orig not in seen:
+            seen.add(orig)
+            hits.append((orig, spoken))
+        return spoken
+
+    return _PRON_PATTERN.sub(_rep, text), hits
+
+
 def normalize_for_tts(text: str) -> str:
-    return _PRON_PATTERN.sub(lambda m: TTS_PRONUNCIATION_MAP[m.group(1)], text)
+    spoken, _ = normalize_for_tts_with_log(text)
+    return spoken
 
 
 def run_checked(cmd, env=None):
@@ -135,6 +152,62 @@ def concat_with_gaps(seg_files, gap_sec: float, out_mp3: Path):
     run_checked(cmd)
 
 
+def generate_sfx(video_dir: Path):
+    """使用本地 ffmpeg lavfi 合成 3 个轻柔无版权提示音，输出至 assets/sfx/。"""
+    sfx_dir = video_dir / "assets" / "sfx"
+    sfx_dir.mkdir(parents=True, exist_ok=True)
+    specs = {
+        "whoosh.mp3": "sine=frequency=520:sample_rate=24000:duration=0.22,afade=t=in:st=0:d=0.04,afade=t=out:st=0.06:d=0.16,volume=0.16",
+        "pop.mp3": "sine=frequency=880:sample_rate=24000:duration=0.18,afade=t=in:st=0:d=0.01,afade=t=out:st=0.03:d=0.15,volume=0.18",
+        "alert.mp3": "sine=frequency=320:sample_rate=24000:duration=0.28,afade=t=in:st=0:d=0.02,afade=t=out:st=0.14:d=0.14,volume=0.20",
+    }
+    created = []
+    for name, af in specs.items():
+        out_path = sfx_dir / name
+        cmd = [
+            "ffmpeg", "-y",
+            "-f", "lavfi",
+            "-i", af.split(",", 1)[0],
+            "-af", af.split(",", 1)[1],
+            "-ar", "24000",
+            "-ac", "1",
+            "-b:a", "128k",
+            str(out_path),
+        ]
+        run_checked(cmd)
+        created.append(f"assets/sfx/{name}")
+    return created
+
+
+def build_preview_voice(video_dir: Path, scenes_meta, lead_in: float, pad_sec: float) -> Path:
+    """按实际场景静音留白拼接整片试听音频 preview-voice.mp3。"""
+    preview_path = video_dir / "preview-voice.mp3"
+    cmd = ["ffmpeg", "-y"]
+    filter_parts = []
+    concat_inputs = []
+
+    for idx, sc in enumerate(scenes_meta):
+        mp3_file = video_dir / sc["audio_src"]
+        cmd.extend(["-i", str(mp3_file)])
+        if lead_in > 0:
+            filter_parts.append(f"aevalsrc=0:s=24000:c=mono:d={lead_in:.3f}[pre{idx}]")
+            concat_inputs.append(f"[pre{idx}]")
+        filter_parts.append(f"[{idx}:a]apad=pad_dur={pad_sec:.3f}[body{idx}]")
+        concat_inputs.append(f"[body{idx}]")
+
+    filter_parts.append(f"{''.join(concat_inputs)}concat=n={len(concat_inputs)}:v=0:a=1[outa]")
+    cmd.extend([
+        "-filter_complex", ";".join(filter_parts),
+        "-map", "[outa]",
+        "-ar", "24000",
+        "-ac", "1",
+        "-b:a", "128k",
+        str(preview_path),
+    ])
+    run_checked(cmd)
+    return preview_path
+
+
 def format_srt_time(sec: float) -> str:
     ms_total = max(0, int(round(sec * 1000)))
     h = ms_total // 3600000
@@ -160,14 +233,21 @@ def copy_chinese_fonts(video_dir: Path):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Generate edge_tts voiceover & HyperFrames timeline metadata.")
-    parser.add_argument("video_dir", help="Path to video project directory containing narration.json")
+    parser = argparse.ArgumentParser(description="Generate edge_tts voiceover, SFX, preview audio & HyperFrames timeline metadata.")
+    parser.add_argument("video_dir", help="Path to video project directory")
     parser.add_argument("--voice", default=None, help=f"Override TTS voice (default from JSON or {DEFAULT_VOICE})")
     parser.add_argument("--rate", default=None, help="Override TTS rate (default from JSON or +20%%)")
     parser.add_argument("--proxy", default=DEFAULT_PROXY, help=f"HTTP proxy for edge_tts (default {DEFAULT_PROXY})")
+    parser.add_argument("--only-sfx", action="store_true", help="Only generate assets/sfx/*.mp3 without running TTS")
+    parser.add_argument("--no-preview", action="store_true", help="Skip generating preview-voice.mp3")
     args = parser.parse_args()
 
     video_dir = Path(args.video_dir).resolve()
+    sfx_files = generate_sfx(video_dir)
+    if args.only_sfx:
+        print("Generated local SFX:", ", ".join(sfx_files))
+        return
+
     narration_path = video_dir / "narration.json"
     if not narration_path.exists():
         raise FileNotFoundError(f"narration.json not found in {video_dir}")
@@ -184,6 +264,8 @@ def main():
 
     scenes_meta = []
     captions = []
+    pron_summary = []
+    pron_seen = set()
     cur_t = 0.0
     cap_idx = 0
 
@@ -200,7 +282,11 @@ def main():
             seg_durs = []
             for l_idx, line_text in enumerate(lines):
                 seg_path = tmp / f"{sid}_{l_idx:02d}.mp3"
-                spoken_text = normalize_for_tts(line_text)
+                spoken_text, hits = normalize_for_tts_with_log(line_text)
+                for orig, spoken in hits:
+                    if orig not in pron_seen:
+                        pron_seen.add(orig)
+                        pron_summary.append((orig, spoken))
                 print(f"  [TTS {sid}#{l_idx:02d}] {spoken_text}")
                 synth_edge_tts(spoken_text, seg_path, voice, rate, args.proxy)
                 dur = probe_duration(seg_path)
@@ -253,6 +339,7 @@ def main():
         "rate": rate,
         "total_duration": round(cur_t, 2),
         "fonts": fonts,
+        "sfx": sfx_files,
         "scenes": scenes_meta,
         "captions": captions,
     }
@@ -267,7 +354,18 @@ def main():
         srt_lines.append("")
     (video_dir / "subtitles.srt").write_text("\n".join(srt_lines), encoding="utf-8")
 
-    print(f"Generated voiceover & timeline-meta.json (total={meta['total_duration']}s):")
+    if not args.no_preview:
+        preview_path = build_preview_voice(video_dir, scenes_meta, lead_in, pad_sec)
+        print(f"Preview audio ready: {preview_path}")
+
+    print("\n=== 术语读音替换清单 ===")
+    if pron_summary:
+        for orig, spoken in pron_summary:
+            print(f"  {orig} -> {spoken}")
+    else:
+        print("  (本次口播未触发专业词替换)")
+
+    print(f"\nGenerated voiceover, SFX & timeline-meta.json (total={meta['total_duration']}s):")
     for s in scenes_meta:
         print(f"  - {s['id']}: start={s['start']}s dur={s['duration']}s (audio={s['audio_duration']}s @ {s['audio_start']}s) | {s['title']}")
 

@@ -78,5 +78,6 @@
   $hf = "C:\Users\s's's\.gemini\config\skills\hyperframes\scripts\plugin-cli.mjs"
   node $hf --cli-version 0.10.18 <command>
   ```
-- **配音与字体**：使用 `python scripts/make-video-audio.py <阶段目录>/<NN-topic>/video` 调用 `edge_tts` 生成中文配音（默认走 `http://127.0.0.1:1088` 代理）与 `timeline-meta.json`，画面切换和字幕严格遵循声音时间轴；中文字体使用复制到 `assets/fonts/` 下的等线体（`Deng.ttf` / `Dengb.ttf`）。
+- **配音、试听闸门与轻音效**：使用 `python scripts/make-video-audio.py <阶段目录>/<NN-topic>/video` 生成 `edge_tts` 中文配音（默认 1.2 倍速 `+20%`、走 `1088` 代理）、本地轻提示音（`assets/sfx/`，不加吵闹 BGM）、`timeline-meta.json` 与整片试听音频 `preview-voice.mp3`。**先弹出 `preview-voice.mp3` 并展示术语读音替换清单，等用户试听确认后再执行耗时的 MP4 渲染**。中文字体使用复制到 `assets/fonts/` 下的等线体（`Deng.ttf` / `Dengb.ttf`）。
+- **结尾互动与章节书签**：每支新微课视频结尾加入约 15 秒「面试/排错 1 题快问快答」（3 秒思考倒计时 + 揭晓答案）；渲染完成 `out.mp4` 后，使用 `python scripts/add-mp4-chapters.py <video目录>` 无损写入分幕进度条章节书签。
 - **代码与风格**：视频中出现的所有 C 示例代码必须左花括号 `{` 单独占一行且只用标准库（SPL）；视觉采用浅暖橙米色系（`#FFFDF9` / `#FEFAF4` / `#FBEFE2` / `#EADFD0`），保证足够文字对比度。
