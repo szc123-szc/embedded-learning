@@ -133,17 +133,17 @@
     const tl = gsap.timeline({ paused: true });
     tl.fromTo("#s5-top", { y: -6 }, { y: 0, duration: 0.45 }, 0);
     // 0.35s: RCC 时钟
-    tl.fromTo("#s5-l1", { backgroundColor: "transparent" }, { backgroundColor: "#FDE5CD", duration: 0.35 }, 0.4);
-    tl.fromTo("#s5-r1", { borderColor: "#EADFD0" }, { borderColor: "#C85A17", duration: 0.4 }, 0.4);
-    // 8.81s: CRL 配置寄存器
-    tl.fromTo("#s5-l1", { backgroundColor: "#FDE5CD" }, { backgroundColor: "transparent", duration: 0.25, immediateRender: false }, 8.7);
-    tl.fromTo("#s5-l2", { backgroundColor: "transparent" }, { backgroundColor: "#FDE5CD", duration: 0.35 }, 8.81);
-    tl.fromTo("#s5-r2", { borderColor: "#EADFD0" }, { borderColor: "#C85A17", duration: 0.4 }, 8.81);
-    // 18.42s: BSRR SetBits / ResetBits
-    tl.fromTo("#s5-l2", { backgroundColor: "#FDE5CD" }, { backgroundColor: "transparent", duration: 0.25, immediateRender: false }, 18.3);
-    tl.fromTo("#s5-l3", { backgroundColor: "transparent" }, { backgroundColor: "#FEE2E2", duration: 0.35 }, 18.42);
-    tl.fromTo("#s5-l4", { backgroundColor: "transparent" }, { backgroundColor: "#DBEAFE", duration: 0.35 }, 21.5);
-    tl.fromTo("#s5-r3", { borderColor: "#EADFD0", backgroundColor: "#FFFFFF" }, { borderColor: "#15803D", backgroundColor: "#F0FDF4", duration: 0.45 }, 27.57);
+    tl.fromTo("#s5-l1", { backgroundColor: "transparent" }, { backgroundColor: "#FDE5CD", duration: 0.35 }, 0.35);
+    tl.fromTo("#s5-r1", { borderColor: "#EADFD0" }, { borderColor: "#C85A17", duration: 0.4 }, 0.35);
+    // 8.54s: CRL 配置寄存器
+    tl.fromTo("#s5-l1", { backgroundColor: "#FDE5CD" }, { backgroundColor: "transparent", duration: 0.25, immediateRender: false }, 8.45);
+    tl.fromTo("#s5-l2", { backgroundColor: "transparent" }, { backgroundColor: "#FDE5CD", duration: 0.35 }, 8.54);
+    tl.fromTo("#s5-r2", { borderColor: "#EADFD0" }, { borderColor: "#C85A17", duration: 0.4 }, 8.54);
+    // 16.71s: BSRR SetBits / ResetBits
+    tl.fromTo("#s5-l2", { backgroundColor: "#FDE5CD" }, { backgroundColor: "transparent", duration: 0.25, immediateRender: false }, 16.6);
+    tl.fromTo("#s5-l3", { backgroundColor: "transparent" }, { backgroundColor: "#FEE2E2", duration: 0.35 }, 16.71);
+    tl.fromTo("#s5-l4", { backgroundColor: "transparent" }, { backgroundColor: "#DBEAFE", duration: 0.35 }, 19.8);
+    tl.fromTo("#s5-r3", { borderColor: "#EADFD0", backgroundColor: "#FFFFFF" }, { borderColor: "#15803D", backgroundColor: "#F0FDF4", duration: 0.45 }, 24.31);
 
     window.__timelines["scene-05"] = tl;
     tl.seek(0);

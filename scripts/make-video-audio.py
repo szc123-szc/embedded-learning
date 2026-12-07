@@ -1,6 +1,7 @@
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -8,9 +9,55 @@ import tempfile
 from pathlib import Path
 
 DEFAULT_VOICE = "zh-CN-YunxiNeural"
-DEFAULT_RATE = "+5%"
+DEFAULT_RATE = "+20%"
 DEFAULT_PROXY = "http://127.0.0.1:1088"
 SENTENCE_GAP_SEC = 0.25
+
+# 嵌入式专业术语读音字典：字幕保持规范英文写法，喂给 TTS 时自动替换为地道中文读法
+TTS_PRONUNCIATION_MAP = {
+    "I2C": "I方C",
+    "I²C": "I方C",
+    "STM32": "S T M 三二",
+    "P-MOS": "P 莫斯",
+    "N-MOS": "N 莫斯",
+    "MOS": "莫斯",
+    "SetBits": "Set Bits",
+    "ResetBits": "Reset Bits",
+    "SysTick": "Sys Tick",
+    "FreeRTOS": "Free R T O S",
+    "GPIOA": "G P I O A",
+    "GPIOB": "G P I O B",
+    "GPIOC": "G P I O C",
+    "GPIO": "G P I O",
+    "USART": "U S A R T",
+    "UART": "U A R T",
+    "BSRR": "B S R R",
+    "NVIC": "N V I C",
+    "EXTI": "E X T I",
+    "MQTT": "M Q T T",
+    "OLED": "O L E D",
+    "ODR": "O D R",
+    "IDR": "I D R",
+    "CRL": "C R L",
+    "CRH": "C R H",
+    "RCC": "R C C",
+    "LED": "L E D",
+    "SPI": "S P I",
+    "DMA": "D M A",
+    "PWM": "P W M",
+    "ADC": "A D C",
+    "IAP": "I A P",
+    "SPL": "S P L",
+    "HAL": "H A L",
+}
+_PRON_TERMS = sorted(TTS_PRONUNCIATION_MAP.keys(), key=len, reverse=True)
+_PRON_PATTERN = re.compile(
+    r"(?<![A-Za-z0-9])(" + "|".join(re.escape(t) for t in _PRON_TERMS) + r")(?![A-Za-z0-9])"
+)
+
+
+def normalize_for_tts(text: str) -> str:
+    return _PRON_PATTERN.sub(lambda m: TTS_PRONUNCIATION_MAP[m.group(1)], text)
 
 
 def run_checked(cmd, env=None):
@@ -116,7 +163,7 @@ def main():
     parser = argparse.ArgumentParser(description="Generate edge_tts voiceover & HyperFrames timeline metadata.")
     parser.add_argument("video_dir", help="Path to video project directory containing narration.json")
     parser.add_argument("--voice", default=None, help=f"Override TTS voice (default from JSON or {DEFAULT_VOICE})")
-    parser.add_argument("--rate", default=None, help="Override TTS rate (default from JSON or +5%%)")
+    parser.add_argument("--rate", default=None, help="Override TTS rate (default from JSON or +20%%)")
     parser.add_argument("--proxy", default=DEFAULT_PROXY, help=f"HTTP proxy for edge_tts (default {DEFAULT_PROXY})")
     args = parser.parse_args()
 
@@ -153,7 +200,9 @@ def main():
             seg_durs = []
             for l_idx, line_text in enumerate(lines):
                 seg_path = tmp / f"{sid}_{l_idx:02d}.mp3"
-                synth_edge_tts(line_text, seg_path, voice, rate, args.proxy)
+                spoken_text = normalize_for_tts(line_text)
+                print(f"  [TTS {sid}#{l_idx:02d}] {spoken_text}")
+                synth_edge_tts(spoken_text, seg_path, voice, rate, args.proxy)
                 dur = probe_duration(seg_path)
                 seg_files.append(seg_path)
                 seg_durs.append(dur)

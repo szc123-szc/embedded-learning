@@ -163,33 +163,33 @@
   <script>
     const tl = gsap.timeline({ paused: true });
     tl.fromTo("#s4-top", { y: -6 }, { y: 0, duration: 0.45 }, 0);
-    // 5.88s: ODR=1 悬空高阻
-    tl.fromTo("#s4-c1", { borderColor: "#EADFD0" }, { borderColor: "#C85A17", duration: 0.4 }, 5.88);
-    // 15.44s: 接 4.7kΩ 上拉到 3.3V
-    tl.fromTo("#s4-pullup", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 15.44);
-    tl.fromTo("#s4-dot", { fill: "#5C5349" }, { fill: "#15803D", duration: 0.35 }, 15.6);
+    // 5.23s: ODR=1 悬空高阻
+    tl.fromTo("#s4-c1", { borderColor: "#EADFD0" }, { borderColor: "#C85A17", duration: 0.4 }, 5.23);
+    // 13.40s: 接 4.7kΩ 上拉到 3.3V
+    tl.fromTo("#s4-pullup", { opacity: 0 }, { opacity: 1, duration: 0.45 }, 13.40);
+    tl.fromTo("#s4-dot", { fill: "#5C5349" }, { fill: "#15803D", duration: 0.35 }, 13.6);
     tl.call(() => {
       document.getElementById("s4-badge").textContent = "外接 4.7kΩ → 温和 3.3V";
       document.getElementById("s4-dot-txt").textContent = "3.3V";
-    }, null, 15.6);
-    // 22.87s: 从机拉低 0.7mA
-    tl.fromTo("#s4-c2", { borderColor: "#EADFD0" }, { borderColor: "#2563EB", duration: 0.4 }, 22.87);
-    tl.fromTo("#s4-slave", { opacity: 0 }, { opacity: 1, duration: 0.45 }, 22.9);
-    tl.fromTo("#s4-trickle", { strokeDashoffset: 0 }, { strokeDashoffset: -220, duration: 9.0, ease: "none" }, 23.0);
-    tl.fromTo("#s4-dot", { fill: "#15803D" }, { fill: "#2563EB", duration: 0.35, immediateRender: false }, 23.5);
+    }, null, 13.6);
+    // 19.65s: 从机拉低 0.7mA
+    tl.fromTo("#s4-c2", { borderColor: "#EADFD0" }, { borderColor: "#2563EB", duration: 0.4 }, 19.65);
+    tl.fromTo("#s4-slave", { opacity: 0 }, { opacity: 1, duration: 0.45 }, 19.7);
+    tl.fromTo("#s4-trickle", { strokeDashoffset: 0 }, { strokeDashoffset: -200, duration: 7.8, ease: "none" }, 19.8);
+    tl.fromTo("#s4-dot", { fill: "#15803D" }, { fill: "#2563EB", duration: 0.35, immediateRender: false }, 20.2);
     tl.call(() => {
       document.getElementById("s4-badge").textContent = "线与限流：仅约 0.7mA";
       document.getElementById("s4-dot-txt").textContent = "0V";
-    }, null, 23.5);
-    // 32.67s: 5V 容忍兼容性
-    tl.fromTo("#s4-slave", { opacity: 1 }, { opacity: 0.25, duration: 0.4, immediateRender: false }, 32.67);
-    tl.fromTo("#s4-c3", { borderColor: "#EADFD0" }, { borderColor: "#C85A17", duration: 0.4 }, 32.67);
-    tl.fromTo("#s4-dot", { fill: "#2563EB" }, { fill: "#EA580C", duration: 0.35, immediateRender: false }, 33.2);
+    }, null, 20.2);
+    // 27.87s: 5V 容忍兼容性
+    tl.fromTo("#s4-slave", { opacity: 1 }, { opacity: 0.25, duration: 0.4, immediateRender: false }, 27.87);
+    tl.fromTo("#s4-c3", { borderColor: "#EADFD0" }, { borderColor: "#C85A17", duration: 0.4 }, 27.87);
+    tl.fromTo("#s4-dot", { fill: "#2563EB" }, { fill: "#EA580C", duration: 0.35, immediateRender: false }, 28.4);
     tl.call(() => {
       document.getElementById("s4-vext-txt").textContent = "外部 5V (FT容忍)";
       document.getElementById("s4-badge").textContent = "上拉接 5V → 电平兼容";
       document.getElementById("s4-dot-txt").textContent = "5V";
-    }, null, 33.2);
+    }, null, 28.4);
 
     window.__timelines["scene-04"] = tl;
     tl.seek(0);

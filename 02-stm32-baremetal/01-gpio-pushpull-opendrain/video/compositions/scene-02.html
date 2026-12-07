@@ -171,37 +171,37 @@
 
   <script>
     const tl = gsap.timeline({ paused: true });
-    // 第1句 (0.35~9.0s): 介绍小屋和推挽双水阀
+    // 第1句 (0.35~7.60s): 介绍小屋和推挽双水阀
     tl.fromTo("#s2-top", { y: -6 }, { y: 0, duration: 0.45 }, 0);
     tl.fromTo("#s2-pp-card", { opacity: 0.7 }, { opacity: 1, duration: 0.5 }, 0.35);
 
-    // 第2-3句 (9.3~27.8s): 推挽上开下关灌水 -> 再切换上关下开排水
-    tl.fromTo("#s2-pp-water-top", { opacity: 0, strokeDashoffset: 0 }, { opacity: 1, strokeDashoffset: -260, duration: 8.6, ease: "none" }, 9.3);
-    tl.fromTo("#s2-pp-water-top", { opacity: 1 }, { opacity: 0, duration: 0.3, immediateRender: false }, 18.4);
-    tl.fromTo("#s2-pp-v1", { fill: "#DCFCE7", stroke: "#15803D" }, { fill: "#F3F4F6", stroke: "#5C5349", duration: 0.3 }, 18.4);
-    tl.fromTo("#s2-pp-v2", { fill: "#F3F4F6", stroke: "#5C5349" }, { fill: "#DBEAFE", stroke: "#2563EB", duration: 0.3 }, 18.4);
-    tl.fromTo("#s2-pp-water-bot", { opacity: 0, strokeDashoffset: 0 }, { opacity: 1, strokeDashoffset: -260, duration: 9.0, ease: "none" }, 18.5);
+    // 第2-3句 (7.85~23.34s): 推挽上开下关灌水 -> 再切换上关下开排水
+    tl.fromTo("#s2-pp-water-top", { opacity: 0, strokeDashoffset: 0 }, { opacity: 1, strokeDashoffset: -240, duration: 7.2, ease: "none" }, 7.85);
+    tl.fromTo("#s2-pp-water-top", { opacity: 1 }, { opacity: 0, duration: 0.3, immediateRender: false }, 15.45);
+    tl.fromTo("#s2-pp-v1", { fill: "#DCFCE7", stroke: "#15803D" }, { fill: "#F3F4F6", stroke: "#5C5349", duration: 0.3 }, 15.45);
+    tl.fromTo("#s2-pp-v2", { fill: "#F3F4F6", stroke: "#5C5349" }, { fill: "#DBEAFE", stroke: "#2563EB", duration: 0.3 }, 15.45);
+    tl.fromTo("#s2-pp-water-bot", { opacity: 0, strokeDashoffset: 0 }, { opacity: 1, strokeDashoffset: -240, duration: 7.5, ease: "none" }, 15.55);
     tl.call(() => {
       document.getElementById("s2-pp-v1-txt").textContent = "关闭";
       document.getElementById("s2-pp-v2-txt").textContent = "打开排水";
       document.getElementById("s2-pp-gauge").textContent = "彻底排空!";
       document.getElementById("s2-pp-gauge").setAttribute("fill", "#2563EB");
-    }, null, 18.5);
+    }, null, 15.55);
 
-    // 第4-5句 (28.05~46.75s): 展示开漏小屋拆顶阀+细补水管涓涓细流，关阀后回高压
-    tl.fromTo("#s2-od-card", { opacity: 0.35 }, { opacity: 1, borderColor: "#15803D", duration: 0.6 }, 28.05);
-    tl.fromTo("#s2-od-trickle", { opacity: 0, strokeDashoffset: 0 }, { opacity: 1, strokeDashoffset: -300, duration: 11.3, ease: "none" }, 31.0);
+    // 第4-5句 (23.59~39.25s): 展示开漏小屋拆顶阀+细补水管涓涓细流，关阀后回高压
+    tl.fromTo("#s2-od-card", { opacity: 0.35 }, { opacity: 1, borderColor: "#15803D", duration: 0.55 }, 23.59);
+    tl.fromTo("#s2-od-trickle", { opacity: 0, strokeDashoffset: 0 }, { opacity: 1, strokeDashoffset: -260, duration: 9.8, ease: "none" }, 26.0);
     tl.call(() => {
       document.getElementById("s2-od-gauge").textContent = "细流 0V";
       document.getElementById("s2-od-gauge").setAttribute("fill", "#2563EB");
-    }, null, 36.6);
-    tl.fromTo("#s2-od-trickle", { opacity: 1 }, { opacity: 0, duration: 0.4, immediateRender: false }, 42.5);
-    tl.fromTo("#s2-od-v2", { fill: "#DBEAFE", stroke: "#2563EB" }, { fill: "#F3F4F6", stroke: "#5C5349", duration: 0.4, immediateRender: false }, 42.5);
+    }, null, 30.8);
+    tl.fromTo("#s2-od-trickle", { opacity: 1 }, { opacity: 0, duration: 0.35, immediateRender: false }, 36.2);
+    tl.fromTo("#s2-od-v2", { fill: "#DBEAFE", stroke: "#2563EB" }, { fill: "#F3F4F6", stroke: "#5C5349", duration: 0.35, immediateRender: false }, 36.2);
     tl.call(() => {
       document.getElementById("s2-od-v2-txt").textContent = "全部关闭";
       document.getElementById("s2-od-gauge").textContent = "慢慢补满";
       document.getElementById("s2-od-gauge").setAttribute("fill", "#15803D");
-    }, null, 42.6);
+    }, null, 36.3);
 
     window.__timelines["scene-02"] = tl;
     tl.seek(0);

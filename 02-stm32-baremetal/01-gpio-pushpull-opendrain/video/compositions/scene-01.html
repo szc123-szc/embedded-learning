@@ -155,10 +155,10 @@
   <script>
     const tl = gsap.timeline({ paused: true });
     tl.fromTo("#s1-top", { y: -6 }, { y: 0, duration: 0.5 }, 0);
-    tl.fromTo("#s1-left", { opacity: 0.7, y: 12 }, { opacity: 1, y: 0, duration: 0.6 }, 8.0);
-    tl.fromTo("#s1-short-arc", { strokeDashoffset: 0 }, { strokeDashoffset: -320, duration: 18.0, ease: "none" }, 8.3);
-    tl.fromTo("#s1-right", { opacity: 0.4, y: 16 }, { opacity: 1, y: 0, duration: 0.6 }, 15.6);
-    tl.fromTo("#s1-foot", { opacity: 0.4, y: 14 }, { opacity: 1, y: 0, duration: 0.6 }, 22.7);
+    tl.fromTo("#s1-left", { opacity: 0.7, y: 12 }, { opacity: 1, y: 0, duration: 0.55 }, 7.0);
+    tl.fromTo("#s1-short-arc", { strokeDashoffset: 0 }, { strokeDashoffset: -300, duration: 15.5, ease: "none" }, 7.25);
+    tl.fromTo("#s1-right", { opacity: 0.4, y: 16 }, { opacity: 1, y: 0, duration: 0.55 }, 13.3);
+    tl.fromTo("#s1-foot", { opacity: 0.4, y: 14 }, { opacity: 1, y: 0, duration: 0.55 }, 19.1);
     window.__timelines["scene-01"] = tl;
     tl.seek(0);
   </script>

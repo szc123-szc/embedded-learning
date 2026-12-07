@@ -6,7 +6,7 @@
 
 ## 1. 学习资源（看图 + 看视频 + 动手调）
 
-1. **微课讲解视频（3 分 41 秒中文配音 + 字幕）**：[video/out.mp4](video/out.mp4)
+1. **微课讲解视频（3 分 11 秒中文配音 + 字幕）**：[video/out.mp4](video/out.mp4)
    - 用「高压水箱 + 粗水阀 vs 细补水管」比喻讲透：推挽直连为何爆短路、开漏悬空高阻态、`4.7kΩ` 算出 `0.7mA` 安全线与、`FT` 脚 `5V` 兼容，以及 `GPIOA->CRL` / `GPIOA->BSRR` 寄存器。
    - 若本机没有渲染出的 MP4，可在 `video/` 目录按 `scripts/make-video-audio.py` 与 HyperFrames 重新生成（分镜见 [narration.json](video/narration.json)）。
 2. **离线交互式动画（双击浏览器打开自己调参数）**：[animation.html](animation.html)

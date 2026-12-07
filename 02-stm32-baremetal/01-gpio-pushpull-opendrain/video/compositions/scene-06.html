@@ -125,11 +125,11 @@
   <script>
     const tl = gsap.timeline({ paused: true });
     tl.fromTo("#s6-top", { y: -6 }, { y: 0, duration: 0.45 }, 0);
-    tl.fromTo("#s6-p1", { opacity: 0.55, y: 12 }, { opacity: 1, y: 0, duration: 0.45 }, 1.2);
-    tl.fromTo("#s6-p2", { opacity: 0.55, y: 12 }, { opacity: 1, y: 0, duration: 0.45 }, 4.2);
-    tl.fromTo("#s6-p3", { opacity: 0.55, y: 12 }, { opacity: 1, y: 0, duration: 0.45 }, 7.0);
-    tl.fromTo("#s6-bound", { opacity: 0.4, y: 12 }, { opacity: 1, y: 0, duration: 0.55 }, 10.44);
-    tl.fromTo("#s6-slogan", { opacity: 0.78, scale: 0.99 }, { opacity: 1, scale: 1, duration: 0.55 }, 21.05);
+    tl.fromTo("#s6-p1", { opacity: 0.55, y: 12 }, { opacity: 1, y: 0, duration: 0.4 }, 1.0);
+    tl.fromTo("#s6-p2", { opacity: 0.55, y: 12 }, { opacity: 1, y: 0, duration: 0.4 }, 3.4);
+    tl.fromTo("#s6-p3", { opacity: 0.55, y: 12 }, { opacity: 1, y: 0, duration: 0.4 }, 5.6);
+    tl.fromTo("#s6-bound", { opacity: 0.4, y: 12 }, { opacity: 1, y: 0, duration: 0.5 }, 8.81);
+    tl.fromTo("#s6-slogan", { opacity: 0.78, scale: 0.99 }, { opacity: 1, scale: 1, duration: 0.5 }, 17.7);
 
     window.__timelines["scene-06"] = tl;
     tl.seek(0);

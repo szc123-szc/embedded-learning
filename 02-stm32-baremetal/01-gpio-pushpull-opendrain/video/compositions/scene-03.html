@@ -159,34 +159,34 @@
     const tl = gsap.timeline({ paused: true });
     tl.fromTo("#s3-top", { y: -6 }, { y: 0, duration: 0.45 }, 0);
 
-    // 8.66s: ODR=1 拉电流
-    tl.fromTo("#s3-box1", { borderColor: "#EADFD0" }, { borderColor: "#DC2626", duration: 0.4 }, 8.6);
-    tl.fromTo("#s3-src-flow", { opacity: 0, strokeDashoffset: 0 }, { opacity: 1, strokeDashoffset: -240, duration: 9.0, ease: "none" }, 8.7);
-    tl.fromTo("#s3-led", { fill: "#5C5349" }, { fill: "#DC2626", duration: 0.3 }, 8.8);
+    // 8.57s: ODR=1 拉电流
+    tl.fromTo("#s3-box1", { borderColor: "#EADFD0" }, { borderColor: "#DC2626", duration: 0.4 }, 8.57);
+    tl.fromTo("#s3-src-flow", { opacity: 0, strokeDashoffset: 0 }, { opacity: 1, strokeDashoffset: -220, duration: 8.6, ease: "none" }, 8.65);
+    tl.fromTo("#s3-led", { fill: "#5C5349" }, { fill: "#DC2626", duration: 0.3 }, 8.75);
     tl.call(() => {
       document.getElementById("s3-odr").textContent = "Bit 0 = 1";
       document.getElementById("s3-ptxt").textContent = "导通 (ON)";
       document.getElementById("s3-ntxt").textContent = "截止 (OFF)";
       document.getElementById("s3-state").textContent = "PA0 = 3.3V · 拉电流输出";
       document.getElementById("s3-ledtxt").textContent = "3.3V 亮";
-    }, null, 8.7);
+    }, null, 8.65);
 
-    // 18.2s: ODR=0 灌电流
-    tl.fromTo("#s3-src-flow", { opacity: 1 }, { opacity: 0, duration: 0.25, immediateRender: false }, 18.1);
-    tl.fromTo("#s3-box2", { borderColor: "#EADFD0" }, { borderColor: "#2563EB", duration: 0.4 }, 18.2);
-    tl.fromTo("#s3-pmos", { fill: "#DCFCE7", stroke: "#15803D" }, { fill: "#F3F4F6", stroke: "#786655", duration: 0.3 }, 18.2);
-    tl.fromTo("#s3-nmos", { fill: "#F3F4F6", stroke: "#786655" }, { fill: "#DBEAFE", stroke: "#2563EB", duration: 0.3 }, 18.2);
-    tl.fromTo("#s3-snk-flow", { opacity: 0, strokeDashoffset: 0 }, { opacity: 1, strokeDashoffset: -320, duration: 16.5, ease: "none" }, 18.3);
-    tl.fromTo("#s3-led", { fill: "#DC2626" }, { fill: "#2563EB", duration: 0.3, immediateRender: false }, 18.3);
+    // 17.51s: ODR=0 灌电流
+    tl.fromTo("#s3-src-flow", { opacity: 1 }, { opacity: 0, duration: 0.25, immediateRender: false }, 17.45);
+    tl.fromTo("#s3-box2", { borderColor: "#EADFD0" }, { borderColor: "#2563EB", duration: 0.4 }, 17.51);
+    tl.fromTo("#s3-pmos", { fill: "#DCFCE7", stroke: "#15803D" }, { fill: "#F3F4F6", stroke: "#786655", duration: 0.3 }, 17.51);
+    tl.fromTo("#s3-nmos", { fill: "#F3F4F6", stroke: "#786655" }, { fill: "#DBEAFE", stroke: "#2563EB", duration: 0.3 }, 17.51);
+    tl.fromTo("#s3-snk-flow", { opacity: 0, strokeDashoffset: 0 }, { opacity: 1, strokeDashoffset: -300, duration: 15.0, ease: "none" }, 17.6);
+    tl.fromTo("#s3-led", { fill: "#DC2626" }, { fill: "#2563EB", duration: 0.3, immediateRender: false }, 17.6);
     tl.call(() => {
       document.getElementById("s3-odr").textContent = "Bit 0 = 0";
       document.getElementById("s3-ptxt").textContent = "截止 (OFF)";
       document.getElementById("s3-ntxt").textContent = "导通 (ON)";
       document.getElementById("s3-state").textContent = "PA0 = 0V · 灌电流拉低";
       document.getElementById("s3-ledtxt").textContent = "0V 导通";
-    }, null, 18.25);
+    }, null, 17.55);
 
-    tl.fromTo("#s3-box3", { opacity: 0.65 }, { opacity: 1, duration: 0.5 }, 27.7);
+    tl.fromTo("#s3-box3", { opacity: 0.65 }, { opacity: 1, duration: 0.5 }, 26.16);
 
     window.__timelines["scene-03"] = tl;
     tl.seek(0);

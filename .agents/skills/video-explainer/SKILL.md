@@ -28,7 +28,7 @@ description: 当用户说「做视频讲解」「生成视频」「做成微课�
   ```
 - 该脚本会自动完成：
   1. 从 `C:\Windows\Fonts\` 复制 `Deng.ttf` / `Dengb.ttf` 到 `assets/fonts/`；
-  2. 调用 `edge_tts`（默认 `zh-CN-YunxiNeural`、`+0%` 语速，先走 `127.0.0.1:1088` 代理失败再回退直连）逐句配音并拼接每幕的 `assets/audio/scene-0X.mp3`；
+  2. 调用 `edge_tts`（默认 `zh-CN-YunxiNeural`、`+20%` 即 1.2 倍速，先走 `127.0.0.1:1088` 代理失败再回退直连），并自动套用内置嵌入式术语读音字典（如 `I2C`→`I方C`、`GPIOA`→`G P I O A`，字幕仍保持规范写法）逐句配音与拼接每幕 `assets/audio/scene-0X.mp3`；
   3. 用 `ffprobe` 计算精确时长，输出 `timeline-meta.json`（含每幕 `start`/`duration`/`mid` 与每句字幕 `start`/`end`）以及 `subtitles.srt`。
 
 ## 3. 编写 HyperFrames 场景与字幕

@@ -22,7 +22,7 @@
 
 ## 目前已完成的热门直达
 
-- **GPIO 推挽 vs 开漏一站式包**：[目录](02-stm32-baremetal/01-gpio-pushpull-opendrain/README.md) · [交互动画](02-stm32-baremetal/01-gpio-pushpull-opendrain/animation.html) · [3分41秒语音微课](02-stm32-baremetal/01-gpio-pushpull-opendrain/video/out.mp4)
+- **GPIO 推挽 vs 开漏一站式包**：[目录](02-stm32-baremetal/01-gpio-pushpull-opendrain/README.md) · [交互动画](02-stm32-baremetal/01-gpio-pushpull-opendrain/animation.html) · [3分11秒语音微课](02-stm32-baremetal/01-gpio-pushpull-opendrain/video/out.mp4)
 - **按键机械抖动 & 1ms 扫描状态机**：[任务说明](02-stm32-baremetal/02-key-debounce-timer-scan/README.md) · [交互动画](02-stm32-baremetal/02-key-debounce-timer-scan/animation.html)
 
 ---

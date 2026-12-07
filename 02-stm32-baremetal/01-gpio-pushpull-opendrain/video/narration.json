@@ -1,6 +1,6 @@
 {
   "voice": "zh-CN-YunxiNeural",
-  "rate": "+0%",
+  "rate": "+20%",
   "lead_in_sec": 0.35,
   "pad_sec": 0.55,
   "scenes": [
