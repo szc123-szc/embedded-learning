@@ -1,21 +1,20 @@
 ---
 name: video-explainer
-description: 当用户说「做视频讲解」「生成视频」「做成微课」时触发，使用 HyperFrames 与本机 edge_tts 为指定嵌入式知识点制作详尽、直观、善用生活比喻的中文配音与同步字幕讲解视频（通常 1.5~3 分钟，以彻底讲透为准）。
+description: 当用户说「做视频讲解」「生成视频」「做成微课」时触发，在对应知识点目录的 video/ 子目录下使用 HyperFrames 与本机 edge_tts 制作详尽、直观、善用生活比喻的中文配音与同步字幕讲解视频（通常 1.5~3 分钟，以彻底讲透为准）。
 ---
 
 # 微课视频制作流程（video-explainer）
 
 严格按以下 6 步制作，全程遵守 `AGENTS.md` 中的技术规范（左花括号 `{` 单独占行、仅使用 SPL 标准库）、教学深度与直观性要求，以及 HyperFrames 渲染契约：
 
-## 1. 确定主题与编写分镜口播稿（`narration.json`）
-1. 读取 `tracker/progress.md`（若用户未指定主题，则取当前正在学的重难点）。
-2. 查看 `videos/` 目录下现有 `NN-主题` 最大编号，加 1 创建新目录 `videos/NN-主题/`。
-3. 使用 HyperFrames 初始化工程骨架（注意必须传 `--cli-version 0.10.18`）：
+## 1. 确定知识点目录并编写分镜口播稿（`narration.json`）
+1. 读取 `tracker/progress.md`，定位要讲解的知识点目录（`<阶段目录>/<NN-topic>/`，若暂无则按板块编号先建好目录）。
+2. 在该知识点目录下初始化 `video/` 工程骨架（注意必须传 `--cli-version 0.10.18`）：
    ```powershell
    $hf = "C:\Users\s's's\.gemini\config\skills\hyperframes\scripts\plugin-cli.mjs"
-   node $hf --cli-version 0.10.18 init "D:\embedded-learning\videos\NN-主题" --skip-skills --skill=hyperframes
+   node $hf --cli-version 0.10.18 init "D:\embedded-learning\<阶段目录>\<NN-topic>\video" --skip-skills --skill=hyperframes
    ```
-4. 在 `videos/NN-主题/narration.json` 编写 **5~7 幕**详细教学分镜口播稿（不赶时间，以讲透为目标，每句 12~24 字方便单行字幕排版），必须覆盖标准 5 段式教学结构：
+3. 在 `<阶段目录>/<NN-topic>/video/narration.json` 编写 **5~7 幕**详细教学分镜口播稿（不赶时间，以讲透为目标，每句 12~24 字方便单行字幕排版），必须覆盖标准 5 段式教学结构：
    - **第 1 段 · 工程痛点 / 疑问引入**：从真实工程报错、烧板子现象或 51 与 STM32 的反差入手；
    - **第 2 段 · 生活比喻直观建模**：用贴切的生活比喻（如水阀、圆形传送带、接电话）帮学习者先建立直觉画面，再用 SVG 画出比喻场景动画；
    - **第 3 段 · 比喻 → 硬件/底层精确映射**：把比喻的每个部件逐一映射回真实的电压、电流、寄存器位或内存地址，拆解完整因果链，并点明比喻的适用边界；
@@ -25,11 +24,11 @@ description: 当用户说「做视频讲解」「生成视频」「做成微课�
 ## 2. 生成中文配音、精确时间轴与字体
 - 运行音频时间轴脚本：
   ```powershell
-  python D:\embedded-learning\scripts\make-video-audio.py D:\embedded-learning\videos\NN-主题
+  python D:\embedded-learning\scripts\make-video-audio.py "D:\embedded-learning\<阶段目录>\<NN-topic>\video"
   ```
 - 该脚本会自动完成：
   1. 从 `C:\Windows\Fonts\` 复制 `Deng.ttf` / `Dengb.ttf` 到 `assets/fonts/`；
-  2. 调用 `edge_tts`（默认 `zh-CN-YunxiNeural`、`+5%` 语速，先走 `127.0.0.1:1088` 代理失败再回退直连）逐句配音并拼接每幕的 `assets/audio/scene-0X.mp3`；
+  2. 调用 `edge_tts`（默认 `zh-CN-YunxiNeural`、`+0%` 语速，先走 `127.0.0.1:1088` 代理失败再回退直连）逐句配音并拼接每幕的 `assets/audio/scene-0X.mp3`；
   3. 用 `ffprobe` 计算精确时长，输出 `timeline-meta.json`（含每幕 `start`/`duration`/`mid` 与每句字幕 `start`/`end`）以及 `subtitles.srt`。
 
 ## 3. 编写 HyperFrames 场景与字幕
@@ -45,20 +44,20 @@ description: 当用户说「做视频讲解」「生成视频」「做成微课�
    - 仅使用 `tl.fromTo(...)`（同一元素多次动画时除最早一次外加 `immediateRender: false`），禁止用 `tl.from(...)`；禁止 tween `.clip` 的 `display`/`visibility`/`autoAlpha`；元素留白在 80%~90% 安全区内；
    - 配色采用浅暖橙米色系（`#FFFDF9` / `#FEFAF4` / `#FBEFE2` / `#EADFD0`），文字与边框保证高对比度；C 代码左花括号 `{` 单独占行且仅用 SPL，且代码框内的 C 注释用 `//` 而非 `/* ... */`（避免触发 `visible_markup_comment` 报错）。
 3. **`compositions/captions.html`**：
-   - 使用 `timeline-meta.json` 中的精确句时间戳渲染单行底部居中字幕（距底边 90px、深暖底衬 `#2D231A` 配白字）；
+   - 使用 `timeline-meta.json` 中的精确句时间戳渲染单行底部居中字幕（距底边 72~90px、深暖底衬 `#2D231A` 配白字）；
    - 每条字幕在 `end - 0.12` 淡出，并在 `end` 用 `tl.set(el, { opacity: 0, visibility: "hidden" }, end)` 强制关闭，确保不重叠不残留。
 
 ## 4. 校验与修复
-在视频目录内运行：
+在 `video/` 目录内运行：
 ```powershell
 node $hf --cli-version 0.10.18 check --json
 ```
 - 必须确保 `0 error`，且样本数正常（不能是 0 samples）；修复任何布局溢出、元素遮挡或对比度不足警告。
 
 ## 5. 抽帧目视检查
-按照 `timeline-meta.json` 中每幕的 `mid` 秒数截取关键帧：
+按照 `timeline-meta.json` 中每幕的关键时刻截取帧：
 ```powershell
-node $hf --cli-version 0.10.18 snapshot --at t1,t2,t3,t4
+node $hf --cli-version 0.10.18 snapshot --at "t1,t2,t3,..."
 ```
 用 `read_file` 查看 `.hyperframes/artifacts/snapshots/` 下的 PNG 图片，检查中文字体渲染、电路连线、代码换行与字幕位置是否正常，有问题立即修正重检。
 
@@ -68,4 +67,4 @@ node $hf --cli-version 0.10.18 snapshot --at t1,t2,t3,t4
    node $hf --cli-version 0.10.18 render --quality looks -o out.mp4
    ```
 2. 用 `ffprobe` 核查分辨率（1920×1080）、音频流是否存在及总时长一致。
-3. 更新 `videos/README.md` 索引表，并调用 `Start-Process "<视频目录>\out.mp4"` 为用户打开播放。
+3. 更新该知识点 `README.md` 与所属板块 `README.md` 索引表，并调用 `Start-Process "<video目录>\out.mp4"` 为用户打开播放。

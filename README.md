@@ -1,27 +1,37 @@
 # embedded-learning
 
-> 一年嵌入式学习与工程归档仓库（STM32F103C8T6 标准库 → FreeRTOS → 综合项目 → Linux 入门）。
+> 一年嵌入式学习与工程实战仓库（**C 语言 → STM32F103 标准库裸机 → FreeRTOS → 综合项目 → Linux 入门**）。  
+> 仓库**按学习板块 + 一站式知识点包**组织：打开任意知识点文件夹，里面就齐集了「任务说明 + 交互动画 + 微课视频 + 练习代码」。
 
-## 目录导航
+---
 
-| 目录 / 文件 | 用途 |
-|---|---|
-| [AGENTS.md](AGENTS.md) | Antigravity 导师模式常驻规则与代码规范 |
-| [tracker/](tracker/roadmap.md) | 学习路线图（`roadmap.md`）、当前进度（`progress.md`）、错题本（`mistakes.md`） |
-| [animations/](animations/README.md) | 重难点离线交互式 HTML 动画讲解（双击即可浏览器打开） |
-| [videos/](videos/README.md) | 中文语音 + 同步字幕微课讲解视频源码与索引（HyperFrames + edge_tts） |
-| [scripts/build.ps1](scripts/build.ps1) | Keil MDK 命令行编译脚本，提取 Error / Warning 摘要 |
-| [scripts/make-video-audio.py](scripts/make-video-audio.py) | 基于 `edge_tts` 的配音、字幕与精准时间轴生成脚本 |
-| [archive/](archive/) | 历史 Keil / Proteus 工程归档（只读参考） |
-| `week01/` ~ `week02/` | 前期 C 语言指针、位运算、状态机与多文件工程练习 |
-| `week03/` 及后续 | STM32 标准库每周练习任务与工程代码 |
+## 学习板块导航
 
-## 日常使用方式
+| 板块目录 | 内容 | 对应路线阶段 |
+|---|---|---|
+| [01-c-basics/](01-c-basics/README.md) | C 语言核心练习（`week01` 指针结构体、`week02` 位运算/状态机/多文件） | 前期基础 |
+| [02-stm32-baremetal/](02-stm32-baremetal/README.md) | STM32F103C8T6 标准库（SPL）裸机各外设与通信协议一站式知识包 | 阶段 0 ~ 2 |
+| [03-freertos/](03-freertos/README.md) | `arm-none-eabi-gcc` + CMake 迁移与 FreeRTOS 内核实战 | 阶段 3 |
+| [04-projects/](04-projects/README.md) | 裸机环境监测终端 & RTOS + MQTT + IAP Bootloader 综合项目 | 项目 1 ~ 2 |
+| [05-linux/](05-linux/README.md) | WSL 下 Linux 应用开发入门与求职面试准备 | 阶段 4 ~ 5 |
+| [99-archive/](99-archive/) | 历史 Keil / Proteus 旧工程归档（只读参考） | — |
+| [tracker/](tracker/roadmap.md) | 总路线图（`roadmap.md`）、当前进度（`progress.md`）、错题本（`mistakes.md`） | 全程追踪 |
+| [scripts/](scripts/build.ps1) | Keil 编译脚本（`build.ps1`）与中文配音时间轴脚本（`make-video-audio.py`） | 工具脚本 |
 
-1. 将本仓库目录 `D:\embedded-learning` 设为 Antigravity 工作区。
-2. 常用口令触发对应技能：
-   - **「开始今天的课」**：自动读取进度，讲解原理与寄存器，必要时生成交互动画并布置工程任务。
-   - **「做视频讲解」**：用 HyperFrames + `edge_tts` 把当前或指定知识点做成 45~90 秒中文配音微课视频。
-   - **「批改」**：调用 `scripts/build.ps1` 编译并逐行审查代码，错题记入 `tracker/mistakes.md`。
-   - **「复习」**：按错题本与本周重点出题（先作答、后批改）。
-   - **「周总结」**：核对阶段验收标准、更新进度并推送 GitHub。
+---
+
+## 目前已完成的热门直达
+
+- **GPIO 推挽 vs 开漏一站式包**：[目录](02-stm32-baremetal/01-gpio-pushpull-opendrain/README.md) · [交互动画](02-stm32-baremetal/01-gpio-pushpull-opendrain/animation.html) · [3分41秒语音微课](02-stm32-baremetal/01-gpio-pushpull-opendrain/video/out.mp4)
+- **按键机械抖动 & 1ms 扫描状态机**：[任务说明](02-stm32-baremetal/02-key-debounce-timer-scan/README.md) · [交互动画](02-stm32-baremetal/02-key-debounce-timer-scan/animation.html)
+
+---
+
+## Antigravity 日常使用口令
+
+将 `D:\embedded-learning` 设为 Antigravity 工作区后，直接说口令即可触发对应导师流程：
+- **「开始今天的课」**：自动读取 `tracker/progress.md`，讲清底层原理与寄存器，创建或更新当前知识点的动画与任务。
+- **「做视频讲解」**：用 HyperFrames + `edge_tts` 为当前或指定知识点制作带生活比喻和中文配音的微课视频。
+- **「批改」**：调用 `scripts/build.ps1` 编译并逐行审查你的 `code/` 代码，典型错点自动记入 `tracker/mistakes.md`。
+- **「复习」**：按错题本与当前知识点出题（先作答、后批改）。
+- **「周总结」**：核对阶段验收标准、更新进度并自动推送 GitHub。

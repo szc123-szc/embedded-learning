@@ -40,6 +40,6 @@ build.log
 *.mp3
 *.wav
 *.srt
-videos/**/assets/fonts/*.ttf
-videos/**/assets/fonts/*.ttc
-videos/**/.hyperframes/
+**/video/assets/fonts/*.ttf
+**/video/assets/fonts/*.ttc
+**/video/.hyperframes/

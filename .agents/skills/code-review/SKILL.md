@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: 当用户说「批改」「帮我检查代码」「编译看看」时触发，调用 scripts/build.ps1 编译用户的 Keil 工程，解读报错与警告，然后按嵌入式工程标准逐行审查代码并把错点记入错题本。
+description: 当用户说「批改」「帮我检查代码」「编译看看」时触发，调用 scripts/build.ps1 编译当前知识点目录下 code/ 里的工程，解读报错与警告，然后按嵌入式工程标准逐行审查代码并把错点记入错题本。
 ---
 
 # 代码批改与审查（code-review）
@@ -8,12 +8,12 @@ description: 当用户说「批改」「帮我检查代码」「编译看看」�
 严格按以下步骤执行，绝不敷衍地只说“对了/错了”：
 
 ## 1. 确定目标工程与文件
-- 先读取 `tracker/progress.md` 找到当前周次（`weekNN`），确认要编译的 `.uvprojx` 工程路径与用户修改过的 `.c`/`.h` 文件路径。如果不确定，主动检查 `weekNN/` 下的文件。
+- 先读取 `tracker/progress.md` 找到当前知识点目录（`<阶段目录>/<NN-topic>/`），检查其 `code/` 子目录下的 `.uvprojx`（或后续 `CMakeLists.txt`）工程路径与用户修改过的 `.c`/`.h` 文件路径。
 
 ## 2. 命令行编译
 - 运行编译脚本：
   ```powershell
-  powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Project "<工程路径.uvprojx>"
+  powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Project "<阶段目录>\<NN-topic>\code\<工程.uvprojx>"
   ```
 - 若有编译错误（Error）或警告（Warning）：
   - 逐条解释产生原因（语法、头文件包含、类型不匹配、未定义符号、SPL 宏未开启等）。
@@ -24,9 +24,9 @@ description: 当用户说「批改」「帮我检查代码」「编译看看」�
 1. **代码规范**：左花括号 `{` 是否全部单独占一行？是否误用了 HAL 库函数？是否包含自定义符号清晰命名与必要注释？
 2. **执行顺序与内存安全**：变量类型宽度（`uint8_t`/`uint16_t`/`uint32_t`）、整数溢出、有符号/无符号混用、指针越界。
 3. **中断与并发安全**：中断服务函数（ISR）里是否放了耗时操作或阻塞延时？主循环与 ISR 共享的变量是否加了 `volatile`？是否存在读写竞态？
-4. **外设与工程架构**：RCC 时钟是否开启？GPIO 模式是否合理（如浮空/上拉输入、推挽/开漏）？按键或通信是否用非阻塞状态机/环形缓冲区实现，而非死等 `delay`？
+4. **外设与工程架构**：RCC 时钟是否开启？GPIO 模式是否合理（如上拉输入、推挽/开漏）？按键或通信是否用非阻塞状态机/环形缓冲区实现，而非死等 `delay`？
 
 ## 4. 错题归档与进度反馈
 - 将本次发现的典型概念错误、规范违例或高危 Bug 登记到 `tracker/mistakes.md`（状态设为 `待复习`）。
-- 若通过验收，更新 `tracker/progress.md` 中的已完成条目与下一步计划。
+- 若通过验收，更新 `tracker/progress.md` 及所在板块 `README.md` 中的掌握状态。
 - 若存在待修改项，明确列出返修清单，改完后再运行一次「批改」确认通过。

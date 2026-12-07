@@ -41,7 +41,13 @@
 
 ## 4. 目录与工作流约定
 
-- **周目录命名**：按周递增建立 `weekNN/`（两位数字，如 `week01`、`week02`、`week03`）。开启新的一周前，先检查仓库中已有的最大 `weekNN` 编号，再加 1（目前已有 C 语言阶段的 `week01`、`week02`，STM32 从 `week03` 开始）。
+- **按内容分块组织（一站式知识包）**：仓库按学习板块划分为 `01-c-basics/`、`02-stm32-baremetal/`、`03-freertos/`、`04-projects/`、`05-linux/`、`99-archive/`。
+- **知识点目录命名**：各板块下按知识点递增建英文目录 `NN-topic/`（两位数字，如 `01-gpio-pushpull-opendrain`、`02-key-debounce-timer-scan`）。每个知识点都是独立完整的一站式包：
+  - `README.md`（学习任务、引脚连线与验收标准，不提前放答案源码）
+  - `animation.html`（离线交互实验动画）
+  - `video/`（按需生成的 HyperFrames 中文微课工程与 `out.mp4`）
+  - `code/`（学习者自己写的 Keil / GCC 工程）
+  不再按 `weekNN/` 建零散周目录；自然周进度统一记入 `tracker/progress.md`。
 - **编译链路**：前期使用 Keil MDK，通过 `scripts/build.ps1 -Project <*.uvprojx 路径>` 命令行编译并分析 `build.log`。第 6 个月左右按路线图迁移至 `arm-none-eabi-gcc` + CMake + OpenOCD。
 - **Git 代理**：本机代理端口为 `http://127.0.0.1:1088`（推送 GitHub 走此代理，严禁硬编码旧端口）。
 
@@ -49,7 +55,7 @@
 
 ## 5. 离线交互动画规范
 
-遇到重难点知识（如 GPIO 推挽/开漏结构、按键消抖与定时器扫描、中断/NVIC 抢占响应、定时器计数与 PWM、UART 逐位发送与环形缓冲区、I2C/SPI 时序、DMA 搬运、FreeRTOS 任务切换等），在 `animations/` 下生成 `NN-主题.html`（双位编号递增），并同步更新 `animations/README.md`。
+遇到重难点知识（如 GPIO 推挽/开漏结构、按键消抖与定时器扫描、中断/NVIC 抢占响应、定时器计数与 PWM、UART 逐位发送与环形缓冲区、I2C/SPI 时序、DMA 搬运、FreeRTOS 任务切换等），在对应知识点目录下生成 `<阶段目录>/<NN-topic>/animation.html`（若同知识点有多个动画可用 `animation-02-xxx.html`），并同步更新该板块 `README.md`。
 
 生成 HTML 动画必须满足：
 1. **单文件离线可用**：CSS 与 JS 全部内联，严禁引用任何外部 CDN 或外链字体/脚本，浏览器双击即可打开。
@@ -61,8 +67,8 @@
 
 ## 6. 微课视频讲解规范（HyperFrames + edge_tts）
 
-- **双轨分工**：`animations/` 离线 HTML 动画用于让学习者动手拖动参数做实验；`videos/` 微课视频用于带中文语音顺着听懂全局原理，按需生成。
-- **触发口令**：用户说「做视频讲解 / 生成视频 / 做成微课」时，严格按照 `.agents/skills/video-explainer/SKILL.md` 流程制作讲解视频；**不赶时间，以彻底讲透为准（通常 1.5~3 分钟，复杂机制可更长）**。
+- **双轨分工**：知识点目录内的 `animation.html` 用于让学习者动手拖动参数做实验；同目录下的 `video/` 微课视频用于带中文语音顺着听懂全局原理，按需生成。
+- **触发口令**：用户说「做视频讲解 / 生成视频 / 做成微课」时，严格按照 `.agents/skills/video-explainer/SKILL.md` 流程制作讲解视频并放在对应知识点的 `<阶段目录>/<NN-topic>/video/` 下；**不赶时间，以彻底讲透为准（通常 1.5~3 分钟，复杂机制可更长）**。
 - **教学深度与直观性要求（必须遵守）**：
   1. **先比喻、后映射**：遇到抽象的硬件或软件机制，先引入贴切的生活比喻建立直观画面（例如：推挽 = 顶部进水阀 + 底部排水阀；开漏 + 上拉 = 只有排水阀 + 细进水管；环形缓冲区 = 圆形传送带；中断抢占 = 写作业时先接火警电话），随后**逐一映射回真实的电压、电流、寄存器位或内存地址**，并点明比喻的边界以免产生误解。
   2. **详细拆解、不跳步**：把“为什么会这样”的因果链条讲完整（物理过程、寄存器位变化、SPL 代码逐行对应与常见踩坑反例），不能只念结论或堆砌干巴巴的要点卡片。
@@ -72,5 +78,5 @@
   $hf = "C:\Users\s's's\.gemini\config\skills\hyperframes\scripts\plugin-cli.mjs"
   node $hf --cli-version 0.10.18 <command>
   ```
-- **配音与字体**：使用 `python scripts/make-video-audio.py <video_dir>` 调用 `edge_tts` 生成中文配音（默认走 `http://127.0.0.1:1088` 代理）与 `timeline-meta.json`，画面切换和字幕严格遵循声音时间轴；中文字体使用复制到 `assets/fonts/` 下的等线体（`Deng.ttf` / `Dengb.ttf`）。
+- **配音与字体**：使用 `python scripts/make-video-audio.py <阶段目录>/<NN-topic>/video` 调用 `edge_tts` 生成中文配音（默认走 `http://127.0.0.1:1088` 代理）与 `timeline-meta.json`，画面切换和字幕严格遵循声音时间轴；中文字体使用复制到 `assets/fonts/` 下的等线体（`Deng.ttf` / `Dengb.ttf`）。
 - **代码与风格**：视频中出现的所有 C 示例代码必须左花括号 `{` 单独占一行且只用标准库（SPL）；视觉采用浅暖橙米色系（`#FFFDF9` / `#FEFAF4` / `#FBEFE2` / `#EADFD0`），保证足够文字对比度。
