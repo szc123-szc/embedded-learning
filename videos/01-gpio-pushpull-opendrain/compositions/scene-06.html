@@ -1,0 +1,137 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "DengXian";
+      src: url("assets/fonts/Deng.ttf") format("truetype");
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: "DengXian";
+      src: url("assets/fonts/Dengb.ttf") format("truetype");
+      font-weight: 700;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #FFFDF9;
+      font-family: "DengXian", sans-serif;
+      color: #2D231A;
+      padding: 60px 110px 180px 110px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .top-bar {
+      background: #FBEFE2;
+      border: 2px solid #EADFD0;
+      border-radius: 16px;
+      padding: 16px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .top-bar h1 { font-size: 38px; font-weight: 700; color: #9A3B08; }
+    .tag {
+      background: #F9F0E5;
+      border: 2px solid #C85A17;
+      color: #9A3B08;
+      padding: 8px 20px;
+      border-radius: 99px;
+      font-size: 28px;
+      font-weight: 700;
+    }
+    .pits {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      flex: 1;
+    }
+    .pit {
+      background: #FEF2F2;
+      border: 2px solid #FCA5A5;
+      border-radius: 18px;
+      padding: 24px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .pit h2 { font-size: 30px; font-weight: 700; color: #991B1B; }
+    .pit p { font-size: 28px; color: #4A3A2B; line-height: 1.48; flex: 1; }
+    .pit-res {
+      background: #FEE2E2;
+      border: 1px solid #FCA5A5;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 28px;
+      font-weight: 700;
+      color: #991B1B;
+    }
+    .boundary {
+      background: #FBEFE2;
+      border: 2px solid #C85A17;
+      border-radius: 14px;
+      padding: 18px 28px;
+      font-size: 28px;
+      color: #2D231A;
+      line-height: 1.45;
+    }
+    .boundary strong { color: #9A3B08; }
+    .slogan {
+      background: #2D231A;
+      color: #FFFDF9;
+      border-radius: 16px;
+      padding: 22px 32px;
+      font-size: 32px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .slogan span { color: #FDBA74; }
+  </style>
+
+  <div id="root" data-composition-id="scene-06" data-width="1920" data-height="1080">
+    <div id="s6-top" class="top-bar">
+      <h1>三大踩坑反例、比喻边界与终极选型口诀</h1>
+      <span class="tag">06 / 06 · 避坑总结</span>
+    </div>
+
+    <div class="pits">
+      <div id="s6-p1" class="pit">
+        <h2>❌ 坑 1：开漏忘接上拉</h2>
+        <p>写 ODR=1 却测出悬空乱跳电压，I2C 波形上升沿死活起不来。</p>
+        <div class="pit-res">后果：高电平输出失效</div>
+      </div>
+      <div id="s6-p2" class="pit">
+        <h2>❌ 坑 2：忘开 RCC 时钟</h2>
+        <p>照着写完 Init 和 SetBits 引脚纹丝不动，因为端口根本没通电。</p>
+        <div class="pit-res">后果：所有配置全部无效</div>
+      </div>
+      <div id="s6-p3" class="pit">
+        <h2>❌ 坑 3：双推挽直连对顶</h2>
+        <p>一高一低直接电源短路，轻则芯片滚烫复位，重则永久烧毁 IO 口。</p>
+        <div class="pit-res">后果：大电流直接烧引脚</div>
+      </div>
+    </div>
+
+    <div id="s6-bound" class="boundary">
+      <strong>比喻边界提醒：</strong> 水箱帮助我们理解阻流和通断，但电路中<strong>不是水会流干</strong>，而是电势差驱动电子持续循环流动。
+    </div>
+
+    <div id="s6-slogan" class="slogan">
+      终极口诀：<span>独立外设用推挽；多机总线 / 跨电压，用开漏加外部上拉！</span>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s6-top", { y: -6 }, { y: 0, duration: 0.45 }, 0);
+    tl.fromTo("#s6-p1", { opacity: 0.55, y: 12 }, { opacity: 1, y: 0, duration: 0.45 }, 1.2);
+    tl.fromTo("#s6-p2", { opacity: 0.55, y: 12 }, { opacity: 1, y: 0, duration: 0.45 }, 4.2);
+    tl.fromTo("#s6-p3", { opacity: 0.55, y: 12 }, { opacity: 1, y: 0, duration: 0.45 }, 7.0);
+    tl.fromTo("#s6-bound", { opacity: 0.4, y: 12 }, { opacity: 1, y: 0, duration: 0.55 }, 10.44);
+    tl.fromTo("#s6-slogan", { opacity: 0.78, scale: 0.99 }, { opacity: 1, scale: 1, duration: 0.55 }, 21.05);
+
+    window.__timelines["scene-06"] = tl;
+    tl.seek(0);
+  </script>
+</template>

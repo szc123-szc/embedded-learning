@@ -16,108 +16,181 @@
       background: #FFFDF9;
       font-family: "DengXian", sans-serif;
       color: #2D231A;
-      padding: 68px 120px 175px 120px;
+      padding: 60px 110px 180px 110px;
       display: flex;
       flex-direction: column;
-      gap: 28px;
+      gap: 22px;
     }
     .top-bar {
       background: #FBEFE2;
       border: 2px solid #EADFD0;
       border-radius: 16px;
-      padding: 20px 32px;
+      padding: 16px 30px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-    .top-bar h1 { font-size: 40px; font-weight: 700; color: #9A3B08; }
+    .top-bar h1 { font-size: 38px; font-weight: 700; color: #9A3B08; }
     .tag {
       background: #F9F0E5;
       border: 2px solid #C85A17;
       color: #9A3B08;
       padding: 8px 20px;
       border-radius: 99px;
-      font-size: 24px;
-      font-weight: 700;
-    }
-    .cols {
-      flex: 1;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 36px;
-    }
-    .box {
-      background: #FEFAF4;
-      border: 3px solid #EADFD0;
-      border-radius: 20px;
-      padding: 32px 34px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-    .box h2 { font-size: 34px; font-weight: 700; }
-    .pp-title { color: #B91C1C; }
-    .od-title { color: #15803D; }
-    .pill {
-      display: inline-block;
-      background: #FBEFE2;
-      border: 2px solid #EADFD0;
-      padding: 6px 14px;
-      border-radius: 8px;
-      font-family: Consolas, monospace;
       font-size: 28px;
       font-weight: 700;
-      color: #9A3B08;
-      align-self: flex-start;
     }
-    .item { font-size: 28px; color: #2D231A; line-height: 1.55; }
-    .summary-banner {
-      background: #2D231A;
-      color: #FFFDF9;
-      border-radius: 16px;
-      padding: 22px 34px;
-      font-size: 32px;
+    .grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.12fr 0.98fr;
+      gap: 30px;
+    }
+    .card {
+      background: #FEFAF4;
+      border: 2px solid #EADFD0;
+      border-radius: 18px;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card-head {
+      font-size: 28px;
       font-weight: 700;
-      text-align: center;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #EADFD0;
+      display: flex;
+      justify-content: space-between;
     }
-    .summary-banner span { color: #FDBA74; }
+    .svg-wrap {
+      flex: 1;
+      background: #FFFFFF;
+      border: 2px solid #EADFD0;
+      border-radius: 14px;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-box {
+      background: #FFFFFF;
+      border: 2px solid #EADFD0;
+      border-radius: 14px;
+      padding: 16px 20px;
+    }
+    .step-box h3 { font-size: 28px; font-weight: 700; color: #9A3B08; margin-bottom: 6px; }
+    .step-box p { font-size: 28px; color: #4A3A2B; line-height: 1.4; }
   </style>
 
   <div id="root" data-composition-id="scene-04" data-width="1920" data-height="1080">
     <div id="s4-top" class="top-bar">
-      <h1>GPIO 输出模式实战选型口诀</h1>
-      <span class="tag">04 / 04 · 总结</span>
+      <h1>开漏输出深度拆解：高阻态、0.7mA 限流与 5V 兼容</h1>
+      <span class="tag">04 / 06 · 开漏拆解</span>
     </div>
 
-    <div class="cols">
-      <div id="s4-pp" class="box">
-        <h2 class="pp-title">推挽输出 · 自己说了算</h2>
-        <span class="pill">GPIO_Mode_Out_PP</span>
-        <p class="item">• 高低电平都由芯片强力驱动</p>
-        <p class="item">• 典型应用：LED、蜂鸣器、SPI、推挽控制信号</p>
-        <p class="item">• 禁忌：绝对禁止两个推挽输出引脚直接对连！</p>
+    <div class="grid">
+      <div class="card">
+        <div class="card-head">
+          <span>开漏电路 + 外部上拉演变</span>
+          <span id="s4-badge" style="color:#9A3B08;">P-MOS 永久断开</span>
+        </div>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 680 430" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <text x="200" y="32" text-anchor="middle" font-size="22" font-weight="700" fill="#5C5349">VDD (内部已屏蔽)</text>
+            <line x1="200" y1="42" x2="200" y2="75" stroke="#9CA3AF" stroke-width="3" stroke-dasharray="6 4"/>
+
+            <rect x="100" y="75" width="200" height="84" rx="12" fill="#FEF2F2" stroke="#DC2626" stroke-width="3" stroke-dasharray="7 5"/>
+            <text x="200" y="108" text-anchor="middle" font-size="20" font-weight="700" fill="#991B1B">P-MOS (粗进水阀)</text>
+            <text x="200" y="138" text-anchor="middle" font-size="20" font-weight="700" fill="#DC2626">✖ 永久断开</text>
+
+            <line x1="200" y1="159" x2="200" y2="255" stroke="#4A3A2B" stroke-width="4"/>
+            <line x1="200" y1="205" x2="405" y2="205" stroke="#4A3A2B" stroke-width="4"/>
+
+            <rect id="s4-nmos" x="100" y="255" width="200" height="84" rx="12" fill="#F3F4F6" stroke="#786655" stroke-width="3"/>
+            <text x="200" y="288" text-anchor="middle" font-size="21" font-weight="700" fill="#2D231A">N-MOS</text>
+            <text id="s4-ntxt" x="200" y="320" text-anchor="middle" font-size="20" font-weight="700" fill="#5C5349">截止 (ODR=1)</text>
+
+            <line x1="200" y1="339" x2="200" y2="380" stroke="#4A3A2B" stroke-width="4"/>
+            <line x1="160" y1="380" x2="240" y2="380" stroke="#2563EB" stroke-width="5"/>
+            <text x="200" y="410" text-anchor="middle" font-size="21" font-weight="700" fill="#2563EB">GND (0V)</text>
+
+            <rect x="340" y="182" width="84" height="46" rx="8" fill="#FBEFE2" stroke="#C85A17" stroke-width="3"/>
+            <text x="382" y="213" text-anchor="middle" font-size="22" font-weight="700" fill="#9A3B08">PA0</text>
+
+            <!-- 外部上拉电阻电路 -->
+            <g id="s4-pullup" opacity="0">
+              <text id="s4-vext-txt" x="500" y="44" text-anchor="middle" font-size="22" font-weight="700" fill="#DC2626">外部 3.3V</text>
+              <line x1="500" y1="54" x2="500" y2="85" stroke="#DC2626" stroke-width="4"/>
+              <rect x="478" y="85" width="44" height="68" rx="6" fill="#FBEFE2" stroke="#C85A17" stroke-width="3"/>
+              <text x="536" y="126" font-size="21" font-weight="700" fill="#9A3B08">4.7kΩ</text>
+              <line x1="500" y1="153" x2="500" y2="205" stroke="#15803D" stroke-width="4"/>
+              <line x1="424" y1="205" x2="565" y2="205" stroke="#15803D" stroke-width="4"/>
+            </g>
+
+            <!-- 从机线与限流演示 -->
+            <g id="s4-slave" opacity="0">
+              <path id="s4-trickle" d="M500 58 L500 205 L555 205 L555 288" fill="none" stroke="#2563EB" stroke-width="5" stroke-dasharray="10 10"/>
+              <rect x="465" y="288" width="180" height="72" rx="10" fill="#DBEAFE" stroke="#2563EB" stroke-width="3"/>
+              <text x="555" y="320" text-anchor="middle" font-size="20" font-weight="700" fill="#1E40AF">从机拉低 = 0V</text>
+              <text x="555" y="346" text-anchor="middle" font-size="18" font-weight="700" fill="#2563EB">仅 0.7mA!</text>
+            </g>
+
+            <circle id="s4-dot" cx="615" cy="205" r="32" fill="#5C5349" stroke="#2D231A" stroke-width="3"/>
+            <text id="s4-dot-txt" x="615" y="213" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">高阻</text>
+          </svg>
+        </div>
       </div>
 
-      <div id="s4-od" class="box">
-        <h2 class="od-title">开漏输出 · 大家一起用</h2>
-        <span class="pill">GPIO_Mode_Out_OD + 上拉电阻</span>
-        <p class="item">• 只负责强拉低（0V），高电平靠外部上拉电阻</p>
-        <p class="item">• 典型应用：I2C 总线（SDA/SCL）、电平转换</p>
-        <p class="item">• 注意：不接外部上拉电阻时无法输出高电平！</p>
+      <div class="card">
+        <div class="card-head"><span>开漏三大核心特性</span></div>
+        <div id="s4-c1" class="step-box">
+          <h3>1. 无上拉写 1 = 悬空高阻态</h3>
+          <p>两管全断，引脚没有电流进出，无法点亮共阴极 LED。</p>
+        </div>
+        <div id="s4-c2" class="step-box">
+          <h3>2. 4.7kΩ 限流 = 安全线与</h3>
+          <p>任意设备拉低时 I = 3.3V / 4.7kΩ ≈ 0.7mA，绝不烧引脚。</p>
+        </div>
+        <div id="s4-c3" class="step-box">
+          <h3>3. FT 引脚支持 5V 电平兼容</h3>
+          <p>外部上拉改接 5V，3.3V 单片机即可轻松驱动 5V 外设。</p>
+        </div>
       </div>
-    </div>
-
-    <div id="s4-rule" class="summary-banner">
-      口诀：<span>驱动外设用推挽，总线并联 / 跨压用开漏加外部上拉</span>
     </div>
   </div>
 
   <script>
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo("#s4-top", { y: -8 }, { y: 0, duration: 0.45 }, 0);
-    tl.fromTo("#s4-pp", { opacity: 0.75, x: -16 }, { opacity: 1, x: 0, duration: 0.55 }, 3.35);
-    tl.fromTo("#s4-od", { opacity: 0.75, x: 16 }, { opacity: 1, x: 0, duration: 0.55 }, 8.05);
-    tl.fromTo("#s4-rule", { opacity: 0.75, y: 12 }, { opacity: 1, y: 0, duration: 0.5 }, 9.2);
+    tl.fromTo("#s4-top", { y: -6 }, { y: 0, duration: 0.45 }, 0);
+    // 5.88s: ODR=1 悬空高阻
+    tl.fromTo("#s4-c1", { borderColor: "#EADFD0" }, { borderColor: "#C85A17", duration: 0.4 }, 5.88);
+    // 15.44s: 接 4.7kΩ 上拉到 3.3V
+    tl.fromTo("#s4-pullup", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 15.44);
+    tl.fromTo("#s4-dot", { fill: "#5C5349" }, { fill: "#15803D", duration: 0.35 }, 15.6);
+    tl.call(() => {
+      document.getElementById("s4-badge").textContent = "外接 4.7kΩ → 温和 3.3V";
+      document.getElementById("s4-dot-txt").textContent = "3.3V";
+    }, null, 15.6);
+    // 22.87s: 从机拉低 0.7mA
+    tl.fromTo("#s4-c2", { borderColor: "#EADFD0" }, { borderColor: "#2563EB", duration: 0.4 }, 22.87);
+    tl.fromTo("#s4-slave", { opacity: 0 }, { opacity: 1, duration: 0.45 }, 22.9);
+    tl.fromTo("#s4-trickle", { strokeDashoffset: 0 }, { strokeDashoffset: -220, duration: 9.0, ease: "none" }, 23.0);
+    tl.fromTo("#s4-dot", { fill: "#15803D" }, { fill: "#2563EB", duration: 0.35, immediateRender: false }, 23.5);
+    tl.call(() => {
+      document.getElementById("s4-badge").textContent = "线与限流：仅约 0.7mA";
+      document.getElementById("s4-dot-txt").textContent = "0V";
+    }, null, 23.5);
+    // 32.67s: 5V 容忍兼容性
+    tl.fromTo("#s4-slave", { opacity: 1 }, { opacity: 0.25, duration: 0.4, immediateRender: false }, 32.67);
+    tl.fromTo("#s4-c3", { borderColor: "#EADFD0" }, { borderColor: "#C85A17", duration: 0.4 }, 32.67);
+    tl.fromTo("#s4-dot", { fill: "#2563EB" }, { fill: "#EA580C", duration: 0.35, immediateRender: false }, 33.2);
+    tl.call(() => {
+      document.getElementById("s4-vext-txt").textContent = "外部 5V (FT容忍)";
+      document.getElementById("s4-badge").textContent = "上拉接 5V → 电平兼容";
+      document.getElementById("s4-dot-txt").textContent = "5V";
+    }, null, 33.2);
+
     window.__timelines["scene-04"] = tl;
     tl.seek(0);
   </script>

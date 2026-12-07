@@ -1,7 +1,7 @@
 {
   "voice": "zh-CN-YunxiNeural",
-  "rate": "+5%",
-  "total_duration": 84.51,
+  "rate": "+0%",
+  "total_duration": 221.59,
   "fonts": [
     "assets/fonts/Deng.ttf",
     "assets/fonts/Dengb.ttf"
@@ -9,119 +9,198 @@
   "scenes": [
     {
       "id": "scene-01",
-      "title": "01 · 工程问题：为什么推挽不能并联，I2C 却可以？",
+      "title": "01 · 工程痛点引入",
       "start": 0.0,
-      "duration": 15.97,
-      "mid": 7.99,
+      "duration": 28.72,
+      "mid": 14.36,
       "audio_src": "assets/audio/scene-01.mp3",
       "audio_start": 0.35,
-      "audio_duration": 15.07,
+      "audio_duration": 27.82,
       "lines": [
         {
-          "text": "为什么两个芯片推挽直接相连，一高一低会短路烧引脚？",
+          "text": "刚学 STM32 时，很多人只知道推挽点灯、开漏接 I2C，却不明白为什么。",
           "local_start": 0.35,
-          "local_end": 5.918
+          "local_end": 8.102
         },
         {
-          "text": "而 I2C 总线上却能安全挂载十几个设备？",
-          "local_start": 6.168,
-          "local_end": 10.296
+          "text": "如果把两个推挽输出的芯片引脚直接连在一起，一高一低瞬间就会短路烧引脚。",
+          "local_start": 8.352,
+          "local_end": 15.552
         },
         {
-          "text": "答案就藏在 STM32 的 GPIO 输出级电路里。",
-          "local_start": 10.546,
-          "local_end": 15.394
+          "text": "可为什么 I2C 总线上，却能把十几个芯片都挂在同一根线上，谁也不烧谁？",
+          "local_start": 15.802,
+          "local_end": 22.594
+        },
+        {
+          "text": "今天我们用一个水箱水阀的比喻，把推挽和开漏彻底讲透。",
+          "local_start": 22.844,
+          "local_end": 28.148
         }
       ]
     },
     {
       "id": "scene-02",
-      "title": "02 · 推挽输出（GPIO_Mode_Out_PP）",
-      "start": 15.97,
-      "duration": 29.3,
-      "mid": 30.62,
+      "title": "02 · 生活比喻：水箱与水阀 vs 细补水管",
+      "start": 28.72,
+      "duration": 47.33,
+      "mid": 52.38,
       "audio_src": "assets/audio/scene-02.mp3",
-      "audio_start": 16.32,
-      "audio_duration": 28.4,
+      "audio_start": 29.07,
+      "audio_duration": 46.43,
       "lines": [
         {
-          "text": "在推挽模式下，上方 P-MOS 管接三点三伏，下方 N-MOS 管接地。",
+          "text": "把芯片内部想象成一间上下通水管的小屋：楼上是三点三伏高压水箱，楼下是零伏下水道。",
           "local_start": 0.35,
-          "local_end": 6.302
+          "local_end": 9.038
         },
         {
-          "text": "调用 GPIO_SetBits 让 ODR 置一，P-MOS 导通，对外输出强高电平。",
-          "local_start": 6.552,
-          "local_end": 14.28
+          "text": "推挽模式装了两把粗水阀：上面粗进水阀负责狂灌水，下面粗排水阀负责猛排水。",
+          "local_start": 9.288,
+          "local_end": 18.12
         },
         {
-          "text": "调用 GPIO_ResetBits 置零，N-MOS 导通，把引脚强拉到零伏。",
-          "local_start": 14.53,
-          "local_end": 21.298
+          "text": "上开下关就是强高水压，上关下开就是彻底排空，切换极快，但两间屋子一灌一排硬顶必爆管。",
+          "local_start": 18.37,
+          "local_end": 27.802
         },
         {
-          "text": "推挽驱动能力强、高低电平切换快，点亮 LED 或驱动蜂鸣器非常干脆。",
-          "local_start": 21.548,
-          "local_end": 28.724
+          "text": "开漏模式则直接拆掉上面的粗进水阀，只留底下的排水阀，并在屋外面接一根很细的补水管。",
+          "local_start": 28.052,
+          "local_end": 36.404
+        },
+        {
+          "text": "只要有人打开排水阀，细水管只会漏出一点点细水，绝不会爆管；等大家全关阀，细水管再慢慢补回高压。",
+          "local_start": 36.654,
+          "local_end": 46.758
         }
       ]
     },
     {
       "id": "scene-03",
-      "title": "03 · 开漏输出（GPIO_Mode_Out_OD）",
-      "start": 45.27,
-      "duration": 25.22,
-      "mid": 57.88,
+      "title": "03 · 映射真实推挽电路与拉电流/灌电流",
+      "start": 76.05,
+      "duration": 35.9,
+      "mid": 94.0,
       "audio_src": "assets/audio/scene-03.mp3",
-      "audio_start": 45.62,
-      "audio_duration": 24.32,
+      "audio_start": 76.4,
+      "audio_duration": 35.0,
       "lines": [
         {
-          "text": "切到开漏模式后，上方的 P-MOS 管会被永久断开。",
+          "text": "回到真实电路，上面粗进水阀就是 P-MOS 管，下面粗排水阀就是 N-MOS 管。",
           "local_start": 0.35,
-          "local_end": 5.15
+          "local_end": 8.414
         },
         {
-          "text": "此时写入一，上下两管全断，引脚悬空呈高阻态。",
-          "local_start": 5.4,
-          "local_end": 10.608
+          "text": "当控制位 ODR 等于一时，P-MOS 导通、N-MOS 截止，电流从内部三点三伏向外流出，叫拉电流。",
+          "local_start": 8.664,
+          "local_end": 17.952
         },
         {
-          "text": "必须外接一个四点七千欧上拉电阻，引脚才会温和拉到三点三伏。",
-          "local_start": 10.858,
-          "local_end": 16.81
+          "text": "当 ODR 等于零时，P-MOS 截止、N-MOS 导通，外部电流通过引脚灌进芯片流向地线，叫灌电流。",
+          "local_start": 18.202,
+          "local_end": 27.49
         },
         {
-          "text": "就算多个设备同时连在总线上，任一设备拉低也只消耗微弱电流，实现安全的线与。",
-          "local_start": 17.06,
-          "local_end": 24.644
+          "text": "无论高电平接阳极，还是低电平接阴极，推挽都能干脆利落地驱动 LED 和蜂鸣器。",
+          "local_start": 27.74,
+          "local_end": 35.324
         }
       ]
     },
     {
       "id": "scene-04",
-      "title": "04 · 一句话选型口诀",
-      "start": 70.49,
-      "duration": 14.02,
-      "mid": 77.5,
+      "title": "04 · 开漏输出深度拆解：高阻态、0.7mA 与 5V 兼容",
+      "start": 111.95,
+      "duration": 42.03,
+      "mid": 132.97,
       "audio_src": "assets/audio/scene-04.mp3",
-      "audio_start": 70.84,
-      "audio_duration": 13.12,
+      "audio_start": 112.3,
+      "audio_duration": 41.13,
       "lines": [
         {
-          "text": "记住一句实战选型口诀：",
+          "text": "切到开漏模式后，芯片内部的 P-MOS 管彻底断开失效。",
           "local_start": 0.35,
-          "local_end": 3.134
+          "local_end": 5.63
         },
         {
-          "text": "点亮 LED 和驱动蜂鸣器，选推挽输出。",
-          "local_start": 3.384,
-          "local_end": 7.848
+          "text": "如果此时写 ODR 等于一，上下两管全断，引脚变成悬空高阻态，既非高也非低，根本点不亮共阴 LED。",
+          "local_start": 5.88,
+          "local_end": 15.192
         },
         {
-          "text": "I2C 多设备总线或跨电压兼容，选开漏加外部上拉。",
-          "local_start": 8.098,
-          "local_end": 13.45
+          "text": "必须外接一颗四点七千欧上拉电阻，引脚才会通过电阻被温和拉到三点三伏。",
+          "local_start": 15.442,
+          "local_end": 22.618
+        },
+        {
+          "text": "总线上任一从机拉低时，电流被限制在三点三伏除以四点七千欧，大约只有零点七毫安，实现安全的线与。",
+          "local_start": 22.868,
+          "local_end": 32.42
+        },
+        {
+          "text": "而且如果引脚支持五伏容忍，把外部上拉接到五伏电源，三点三伏单片机还能直接驱动五伏器件。",
+          "local_start": 32.67,
+          "local_end": 41.454
+        }
+      ]
+    },
+    {
+      "id": "scene-05",
+      "title": "05 · SPL 标准库代码与底层寄存器拆解",
+      "start": 153.98,
+      "duration": 37.48,
+      "mid": 172.72,
+      "audio_src": "assets/audio/scene-05.mp3",
+      "audio_start": 154.33,
+      "audio_duration": 36.58,
+      "lines": [
+        {
+          "text": "落到 STM32 标准库代码，第一步必须先调用 RCC 函数打开 GPIOA 的外设时钟。",
+          "local_start": 0.35,
+          "local_end": 8.558
+        },
+        {
+          "text": "接着用初始化结构体指定引脚、速度，并把模式设为推挽或开漏，写入底层的 CRL 配置寄存器。",
+          "local_start": 8.808,
+          "local_end": 18.168
+        },
+        {
+          "text": "输出电平时，标准库调用 SetBits 和 ResetBits，操作的是 BSRR 置位复位寄存器。",
+          "local_start": 18.418,
+          "local_end": 27.322
+        },
+        {
+          "text": "相比直接读改写 ODR，操作 BSRR 是一步到位的原子写入，不怕被中断打断引发竞争错误。",
+          "local_start": 27.572,
+          "local_end": 36.908
+        }
+      ]
+    },
+    {
+      "id": "scene-06",
+      "title": "06 · 三大踩坑反例、比喻边界与选型口诀",
+      "start": 191.46,
+      "duration": 30.13,
+      "mid": 206.53,
+      "audio_src": "assets/audio/scene-06.mp3",
+      "audio_start": 191.81,
+      "audio_duration": 29.23,
+      "lines": [
+        {
+          "text": "实际做项目时，新手最容易踩三个坑：开漏忘接上拉电阻、忘记开启外设时钟、把两个推挽口直接对连。",
+          "local_start": 0.35,
+          "local_end": 10.19
+        },
+        {
+          "text": "最后提醒一下比喻边界：水箱模型帮我们理解阻流与通断，但电路里并不是水会流干，而是电势差驱动电子流动。",
+          "local_start": 10.44,
+          "local_end": 20.808
+        },
+        {
+          "text": "记住终极选型口诀：驱动独立外设用推挽，多机总线或跨电压兼容，用开漏加外部上拉。",
+          "local_start": 21.058,
+          "local_end": 29.554
         }
       ]
     }
@@ -130,100 +209,177 @@
     {
       "id": "cap-00",
       "scene_id": "scene-01",
-      "text": "为什么两个芯片推挽直接相连，一高一低会短路烧引脚？",
+      "text": "刚学 STM32 时，很多人只知道推挽点灯、开漏接 I2C，却不明白为什么。",
       "start": 0.35,
-      "end": 5.918
+      "end": 8.102
     },
     {
       "id": "cap-01",
       "scene_id": "scene-01",
-      "text": "而 I2C 总线上却能安全挂载十几个设备？",
-      "start": 6.168,
-      "end": 10.296
+      "text": "如果把两个推挽输出的芯片引脚直接连在一起，一高一低瞬间就会短路烧引脚。",
+      "start": 8.352,
+      "end": 15.552
     },
     {
       "id": "cap-02",
       "scene_id": "scene-01",
-      "text": "答案就藏在 STM32 的 GPIO 输出级电路里。",
-      "start": 10.546,
-      "end": 15.394
+      "text": "可为什么 I2C 总线上，却能把十几个芯片都挂在同一根线上，谁也不烧谁？",
+      "start": 15.802,
+      "end": 22.594
     },
     {
       "id": "cap-03",
-      "scene_id": "scene-02",
-      "text": "在推挽模式下，上方 P-MOS 管接三点三伏，下方 N-MOS 管接地。",
-      "start": 16.32,
-      "end": 22.272
+      "scene_id": "scene-01",
+      "text": "今天我们用一个水箱水阀的比喻，把推挽和开漏彻底讲透。",
+      "start": 22.844,
+      "end": 28.148
     },
     {
       "id": "cap-04",
       "scene_id": "scene-02",
-      "text": "调用 GPIO_SetBits 让 ODR 置一，P-MOS 导通，对外输出强高电平。",
-      "start": 22.522,
-      "end": 30.25
+      "text": "把芯片内部想象成一间上下通水管的小屋：楼上是三点三伏高压水箱，楼下是零伏下水道。",
+      "start": 29.07,
+      "end": 37.758
     },
     {
       "id": "cap-05",
       "scene_id": "scene-02",
-      "text": "调用 GPIO_ResetBits 置零，N-MOS 导通，把引脚强拉到零伏。",
-      "start": 30.5,
-      "end": 37.268
+      "text": "推挽模式装了两把粗水阀：上面粗进水阀负责狂灌水，下面粗排水阀负责猛排水。",
+      "start": 38.008,
+      "end": 46.84
     },
     {
       "id": "cap-06",
       "scene_id": "scene-02",
-      "text": "推挽驱动能力强、高低电平切换快，点亮 LED 或驱动蜂鸣器非常干脆。",
-      "start": 37.518,
-      "end": 44.694
+      "text": "上开下关就是强高水压，上关下开就是彻底排空，切换极快，但两间屋子一灌一排硬顶必爆管。",
+      "start": 47.09,
+      "end": 56.522
     },
     {
       "id": "cap-07",
-      "scene_id": "scene-03",
-      "text": "切到开漏模式后，上方的 P-MOS 管会被永久断开。",
-      "start": 45.62,
-      "end": 50.42
+      "scene_id": "scene-02",
+      "text": "开漏模式则直接拆掉上面的粗进水阀，只留底下的排水阀，并在屋外面接一根很细的补水管。",
+      "start": 56.772,
+      "end": 65.124
     },
     {
       "id": "cap-08",
-      "scene_id": "scene-03",
-      "text": "此时写入一，上下两管全断，引脚悬空呈高阻态。",
-      "start": 50.67,
-      "end": 55.878
+      "scene_id": "scene-02",
+      "text": "只要有人打开排水阀，细水管只会漏出一点点细水，绝不会爆管；等大家全关阀，细水管再慢慢补回高压。",
+      "start": 65.374,
+      "end": 75.478
     },
     {
       "id": "cap-09",
       "scene_id": "scene-03",
-      "text": "必须外接一个四点七千欧上拉电阻，引脚才会温和拉到三点三伏。",
-      "start": 56.128,
-      "end": 62.08
+      "text": "回到真实电路，上面粗进水阀就是 P-MOS 管，下面粗排水阀就是 N-MOS 管。",
+      "start": 76.4,
+      "end": 84.464
     },
     {
       "id": "cap-10",
       "scene_id": "scene-03",
-      "text": "就算多个设备同时连在总线上，任一设备拉低也只消耗微弱电流，实现安全的线与。",
-      "start": 62.33,
-      "end": 69.914
+      "text": "当控制位 ODR 等于一时，P-MOS 导通、N-MOS 截止，电流从内部三点三伏向外流出，叫拉电流。",
+      "start": 84.714,
+      "end": 94.002
     },
     {
       "id": "cap-11",
-      "scene_id": "scene-04",
-      "text": "记住一句实战选型口诀：",
-      "start": 70.84,
-      "end": 73.624
+      "scene_id": "scene-03",
+      "text": "当 ODR 等于零时，P-MOS 截止、N-MOS 导通，外部电流通过引脚灌进芯片流向地线，叫灌电流。",
+      "start": 94.252,
+      "end": 103.54
     },
     {
       "id": "cap-12",
-      "scene_id": "scene-04",
-      "text": "点亮 LED 和驱动蜂鸣器，选推挽输出。",
-      "start": 73.874,
-      "end": 78.338
+      "scene_id": "scene-03",
+      "text": "无论高电平接阳极，还是低电平接阴极，推挽都能干脆利落地驱动 LED 和蜂鸣器。",
+      "start": 103.79,
+      "end": 111.374
     },
     {
       "id": "cap-13",
       "scene_id": "scene-04",
-      "text": "I2C 多设备总线或跨电压兼容，选开漏加外部上拉。",
-      "start": 78.588,
-      "end": 83.94
+      "text": "切到开漏模式后，芯片内部的 P-MOS 管彻底断开失效。",
+      "start": 112.3,
+      "end": 117.58
+    },
+    {
+      "id": "cap-14",
+      "scene_id": "scene-04",
+      "text": "如果此时写 ODR 等于一，上下两管全断，引脚变成悬空高阻态，既非高也非低，根本点不亮共阴 LED。",
+      "start": 117.83,
+      "end": 127.142
+    },
+    {
+      "id": "cap-15",
+      "scene_id": "scene-04",
+      "text": "必须外接一颗四点七千欧上拉电阻，引脚才会通过电阻被温和拉到三点三伏。",
+      "start": 127.392,
+      "end": 134.568
+    },
+    {
+      "id": "cap-16",
+      "scene_id": "scene-04",
+      "text": "总线上任一从机拉低时，电流被限制在三点三伏除以四点七千欧，大约只有零点七毫安，实现安全的线与。",
+      "start": 134.818,
+      "end": 144.37
+    },
+    {
+      "id": "cap-17",
+      "scene_id": "scene-04",
+      "text": "而且如果引脚支持五伏容忍，把外部上拉接到五伏电源，三点三伏单片机还能直接驱动五伏器件。",
+      "start": 144.62,
+      "end": 153.404
+    },
+    {
+      "id": "cap-18",
+      "scene_id": "scene-05",
+      "text": "落到 STM32 标准库代码，第一步必须先调用 RCC 函数打开 GPIOA 的外设时钟。",
+      "start": 154.33,
+      "end": 162.538
+    },
+    {
+      "id": "cap-19",
+      "scene_id": "scene-05",
+      "text": "接着用初始化结构体指定引脚、速度，并把模式设为推挽或开漏，写入底层的 CRL 配置寄存器。",
+      "start": 162.788,
+      "end": 172.148
+    },
+    {
+      "id": "cap-20",
+      "scene_id": "scene-05",
+      "text": "输出电平时，标准库调用 SetBits 和 ResetBits，操作的是 BSRR 置位复位寄存器。",
+      "start": 172.398,
+      "end": 181.302
+    },
+    {
+      "id": "cap-21",
+      "scene_id": "scene-05",
+      "text": "相比直接读改写 ODR，操作 BSRR 是一步到位的原子写入，不怕被中断打断引发竞争错误。",
+      "start": 181.552,
+      "end": 190.888
+    },
+    {
+      "id": "cap-22",
+      "scene_id": "scene-06",
+      "text": "实际做项目时，新手最容易踩三个坑：开漏忘接上拉电阻、忘记开启外设时钟、把两个推挽口直接对连。",
+      "start": 191.81,
+      "end": 201.65
+    },
+    {
+      "id": "cap-23",
+      "scene_id": "scene-06",
+      "text": "最后提醒一下比喻边界：水箱模型帮我们理解阻流与通断，但电路里并不是水会流干，而是电势差驱动电子流动。",
+      "start": 201.9,
+      "end": 212.268
+    },
+    {
+      "id": "cap-24",
+      "scene_id": "scene-06",
+      "text": "记住终极选型口诀：驱动独立外设用推挽，多机总线或跨电压兼容，用开漏加外部上拉。",
+      "start": 212.518,
+      "end": 221.014
     }
   ]
 }

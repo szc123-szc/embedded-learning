@@ -16,16 +16,16 @@
       background: #FFFDF9;
       font-family: "DengXian", sans-serif;
       color: #2D231A;
-      padding: 64px 110px 175px 110px;
+      padding: 60px 110px 180px 110px;
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      gap: 22px;
     }
     .top-bar {
       background: #FBEFE2;
       border: 2px solid #EADFD0;
       border-radius: 16px;
-      padding: 18px 30px;
+      padding: 16px 30px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -37,14 +37,14 @@
       color: #9A3B08;
       padding: 8px 20px;
       border-radius: 99px;
-      font-size: 24px;
+      font-size: 28px;
       font-weight: 700;
     }
-    .main-grid {
+    .cols {
       flex: 1;
       display: grid;
-      grid-template-columns: 1.08fr 1fr;
-      gap: 30px;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
     }
     .card {
       background: #FEFAF4;
@@ -56,9 +56,8 @@
       gap: 14px;
     }
     .card-head {
-      font-size: 26px;
+      font-size: 30px;
       font-weight: 700;
-      color: #2D231A;
       padding-bottom: 10px;
       border-bottom: 2px solid #EADFD0;
       display: flex;
@@ -70,129 +69,101 @@
       background: #FFFFFF;
       border: 2px solid #EADFD0;
       border-radius: 14px;
-      padding: 10px;
+      padding: 8px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
-    .code-box {
-      background: #FFFFFF;
-      border: 2px solid #EADFD0;
-      border-radius: 14px;
-      padding: 16px 18px;
-      font-family: Consolas, "Courier New", monospace;
-      font-size: 22px;
-      line-height: 1.55;
-      color: #2D231A;
-    }
-    .code-line {
-      padding: 3px 10px;
-      border-radius: 6px;
-      white-space: pre;
-    }
-    .hl-high {
-      background: #FEE2E2;
-      border-left: 5px solid #DC2626;
-      font-weight: 700;
-    }
-    .hl-low {
-      background: #DBEAFE;
-      border-left: 5px solid #2563EB;
-      font-weight: 700;
-    }
-    .reg-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-    .reg-card {
-      background: #FBEFE2;
-      border: 2px solid #EADFD0;
-      border-radius: 12px;
-      padding: 14px 18px;
-    }
-    .reg-label { font-size: 20px; color: #786655; font-weight: 700; }
-    .reg-val { font-size: 26px; font-weight: 700; color: #2D231A; margin-top: 4px; }
   </style>
 
   <div id="root" data-composition-id="scene-02" data-width="1920" data-height="1080">
     <div id="s2-top" class="top-bar">
-      <h1>推挽输出（GPIO_Mode_Out_PP）：双开关强推强拉</h1>
-      <span class="tag">02 / 04 · 推挽原理</span>
+      <h1>生活比喻：水箱 + 双粗水阀 vs 只有排水阀 + 细补水管</h1>
+      <span class="tag">02 / 06 · 直观比喻</span>
     </div>
 
-    <div class="main-grid">
-      <div class="card">
+    <div class="cols">
+      <!-- 左侧：推挽水阀屋 -->
+      <div id="s2-pp-card" class="card">
         <div class="card-head">
-          <span>内部结构（PA0 输出级）</span>
-          <span id="s2-pin-state" style="color:#9A3B08;">初始配置</span>
+          <span style="color:#B91C1C;">推挽小屋（双粗水阀）</span>
+          <span id="s2-pp-status" style="font-size:28px;color:#9A3B08;">强灌 &amp; 强排</span>
         </div>
         <div class="svg-wrap">
-          <svg viewBox="0 0 640 430" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-            <text x="310" y="30" text-anchor="middle" font-size="22" font-weight="700" fill="#DC2626">VDD = 3.3V</text>
-            <line x1="230" y1="40" x2="390" y2="40" stroke="#DC2626" stroke-width="5"/>
-            <line x1="310" y1="40" x2="310" y2="75" stroke="#4A3A2B" stroke-width="4"/>
+          <svg viewBox="0 0 660 470" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <!-- 楼上高压水箱 -->
+            <rect x="130" y="14" width="260" height="64" rx="12" fill="#FEE2E2" stroke="#DC2626" stroke-width="3"/>
+            <text x="260" y="44" text-anchor="middle" font-size="22" font-weight="700" fill="#991B1B">楼上高压水箱</text>
+            <text x="260" y="68" text-anchor="middle" font-size="19" font-weight="700" fill="#DC2626">(相当于 3.3V 电源)</text>
 
-            <rect x="20" y="165" width="150" height="86" rx="10" fill="#FBEFE2" stroke="#C85A17" stroke-width="3"/>
-            <text x="95" y="200" text-anchor="middle" font-size="21" font-weight="700" fill="#2D231A">GPIOA->ODR</text>
-            <text id="s2-odr-txt" x="95" y="232" text-anchor="middle" font-size="22" font-weight="700" fill="#9A3B08">Bit 0 = ?</text>
-            <line x1="170" y1="208" x2="225" y2="208" stroke="#4A3A2B" stroke-width="3"/>
-            <path d="M225 208 L225 115 L250 115" fill="none" stroke="#786655" stroke-width="3"/>
-            <path d="M225 208 L225 305 L250 305" fill="none" stroke="#786655" stroke-width="3"/>
+            <!-- 粗进水管 + 粗进水阀 -->
+            <rect x="242" y="78" width="36" height="122" fill="#E5E7EB" stroke="#6B7280" stroke-width="2"/>
+            <path id="s2-pp-water-top" d="M260 80 L260 230 L480 230" fill="none" stroke="#DC2626" stroke-width="18" stroke-dasharray="18 14" opacity="0"/>
+            <rect id="s2-pp-v1" x="180" y="110" width="160" height="62" rx="10" fill="#DCFCE7" stroke="#15803D" stroke-width="3"/>
+            <text x="260" y="138" text-anchor="middle" font-size="21" font-weight="700" fill="#14532D">粗进水阀</text>
+            <text id="s2-pp-v1-txt" x="260" y="162" text-anchor="middle" font-size="19" font-weight="700" fill="#15803D">打开灌水</text>
 
-            <!-- P-MOS -->
-            <rect id="s2-pmos" x="250" y="75" width="130" height="88" rx="12" fill="#F3F4F6" stroke="#786655" stroke-width="3"/>
-            <text x="315" y="108" text-anchor="middle" font-size="22" font-weight="700" fill="#2D231A">P-MOS</text>
-            <text id="s2-pmos-txt" x="315" y="142" text-anchor="middle" font-size="20" font-weight="700" fill="#6B7280">待命</text>
+            <!-- 出水管到右侧水压表 -->
+            <rect x="260" y="212" width="215" height="36" fill="#E5E7EB" stroke="#6B7280" stroke-width="2"/>
+            <rect x="475" y="182" width="156" height="96" rx="14" fill="#FBEFE2" stroke="#C85A17" stroke-width="3"/>
+            <text x="553" y="220" text-anchor="middle" font-size="22" font-weight="700" fill="#9A3B08">输出水压</text>
+            <text id="s2-pp-gauge" x="553" y="256" text-anchor="middle" font-size="24" font-weight="700" fill="#DC2626">强高压!</text>
 
-            <line x1="310" y1="163" x2="310" y2="260" stroke="#4A3A2B" stroke-width="4"/>
-            <line x1="310" y1="210" x2="470" y2="210" stroke="#4A3A2B" stroke-width="4"/>
+            <!-- 粗排水管 + 粗排水阀 -->
+            <rect x="242" y="248" width="36" height="140" fill="#E5E7EB" stroke="#6B7280" stroke-width="2"/>
+            <path id="s2-pp-water-bot" d="M475 230 L260 230 L260 392" fill="none" stroke="#2563EB" stroke-width="18" stroke-dasharray="18 14" opacity="0"/>
+            <rect id="s2-pp-v2" x="180" y="286" width="160" height="62" rx="10" fill="#F3F4F6" stroke="#5C5349" stroke-width="3"/>
+            <text x="260" y="314" text-anchor="middle" font-size="21" font-weight="700" fill="#2D231A">粗排水阀</text>
+            <text id="s2-pp-v2-txt" x="260" y="338" text-anchor="middle" font-size="19" font-weight="700" fill="#5C5349">关闭</text>
 
-            <!-- 高电平红流向 & 低电平蓝流向 -->
-            <path id="s2-flow-hi" d="M310 42 L310 210 L470 210" fill="none" stroke="#DC2626" stroke-width="7" stroke-dasharray="14 10" opacity="0"/>
-            <path id="s2-flow-lo" d="M470 210 L310 210 L310 385" fill="none" stroke="#2563EB" stroke-width="7" stroke-dasharray="14 10" opacity="0"/>
-
-            <!-- N-MOS -->
-            <rect id="s2-nmos" x="250" y="260" width="130" height="88" rx="12" fill="#F3F4F6" stroke="#786655" stroke-width="3"/>
-            <text x="315" y="293" text-anchor="middle" font-size="22" font-weight="700" fill="#2D231A">N-MOS</text>
-            <text id="s2-nmos-txt" x="315" y="327" text-anchor="middle" font-size="20" font-weight="700" fill="#5C5349">待命</text>
-
-            <line x1="310" y1="348" x2="310" y2="385" stroke="#4A3A2B" stroke-width="4"/>
-            <line x1="275" y1="385" x2="345" y2="385" stroke="#2563EB" stroke-width="5"/>
-            <text x="310" y="415" text-anchor="middle" font-size="21" font-weight="700" fill="#2563EB">VSS = GND (0V)</text>
-
-            <rect x="470" y="186" width="76" height="48" rx="8" fill="#FBEFE2" stroke="#C85A17" stroke-width="3"/>
-            <text x="508" y="218" text-anchor="middle" font-size="24" font-weight="700" fill="#9A3B08">PA0</text>
-
-            <circle id="s2-led" cx="595" cy="210" r="28" fill="#6B6258" stroke="#2D231A" stroke-width="3"/>
-            <text id="s2-led-txt" x="595" y="260" text-anchor="middle" font-size="20" font-weight="700" fill="#2D231A">LED</text>
+            <!-- 楼下下水道 -->
+            <rect x="130" y="388" width="260" height="64" rx="12" fill="#DBEAFE" stroke="#2563EB" stroke-width="3"/>
+            <text x="260" y="418" text-anchor="middle" font-size="22" font-weight="700" fill="#1E40AF">楼下下水道</text>
+            <text x="260" y="442" text-anchor="middle" font-size="19" font-weight="700" fill="#2563EB">(相当于 0V GND)</text>
           </svg>
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-head"><span>SPL 标准库代码（左花括号独立占行）</span></div>
-        <div class="code-box">
-          <div class="code-line">void LED_PushPull_Demo(void)</div>
-          <div class="code-line">{</div>
-          <div class="code-line">    GPIO_InitTypeDef GPIO_InitStruct;</div>
-          <div class="code-line">    GPIO_InitStruct.GPIO_Pin = GPIO_Pin_0;</div>
-          <div class="code-line">    GPIO_InitStruct.GPIO_Speed = GPIO_Speed_50MHz;</div>
-          <div id="s2-code-mode" class="code-line">    GPIO_InitStruct.GPIO_Mode = GPIO_Mode_Out_PP;</div>
-          <div class="code-line">    GPIO_Init(GPIOA, &amp;GPIO_InitStruct);</div>
-          <div id="s2-code-set" class="code-line">    GPIO_SetBits(GPIOA, GPIO_Pin_0);   // ODR0 = 1</div>
-          <div id="s2-code-rst" class="code-line">    GPIO_ResetBits(GPIOA, GPIO_Pin_0); // ODR0 = 0</div>
-          <div class="code-line">}</div>
+      <!-- 右侧：开漏小屋 + 屋外面细补水管 -->
+      <div id="s2-od-card" class="card">
+        <div class="card-head">
+          <span style="color:#15803D;">开漏小屋（拆顶阀 + 外接细补水管）</span>
+          <span id="s2-od-status" style="font-size:28px;color:#15803D;">绝不爆管</span>
         </div>
-        <div class="reg-grid">
-          <div class="reg-card">
-            <div class="reg-label">GPIOA->CRL (CNF0)</div>
-            <div class="reg-val">00 · 通用推挽输出</div>
-          </div>
-          <div class="reg-card">
-            <div class="reg-label">驱动特性</div>
-            <div id="s2-drive" class="reg-val">强拉电流 &amp; 强灌电流</div>
-          </div>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 660 470" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <!-- 内部拆掉的粗进水阀 -->
+            <rect x="145" y="106" width="170" height="66" rx="10" fill="#FEF2F2" stroke="#DC2626" stroke-width="3" stroke-dasharray="8 6"/>
+            <text x="230" y="136" text-anchor="middle" font-size="21" font-weight="700" fill="#991B1B">粗进水阀</text>
+            <text x="230" y="160" text-anchor="middle" font-size="19" font-weight="700" fill="#DC2626">✖ 已拆掉!</text>
+
+            <!-- 屋外楼上水箱 + 细补水管 -->
+            <rect x="375" y="14" width="250" height="58" rx="12" fill="#FEE2E2" stroke="#DC2626" stroke-width="3"/>
+            <text x="500" y="48" text-anchor="middle" font-size="22" font-weight="700" fill="#991B1B">外部 3.3V 水箱</text>
+
+            <!-- 细补水管 (4.7kΩ) -->
+            <rect x="494" y="72" width="12" height="145" fill="#FDE68A" stroke="#C85A17" stroke-width="2"/>
+            <path id="s2-od-trickle" d="M500 72 L500 230 L230 230 L230 390" fill="none" stroke="#0EA5E9" stroke-width="6" stroke-dasharray="10 10" opacity="0"/>
+            <rect x="518" y="114" width="132" height="56" rx="8" fill="#FBEFE2" stroke="#C85A17" stroke-width="2"/>
+            <text x="584" y="138" text-anchor="middle" font-size="20" font-weight="700" fill="#9A3B08">细补水管</text>
+            <text x="584" y="160" text-anchor="middle" font-size="18" font-weight="700" fill="#9A3B08">(4.7kΩ 限流)</text>
+
+            <!-- 主出水管与节点 -->
+            <rect x="230" y="216" width="320" height="28" fill="#E5E7EB" stroke="#6B7280" stroke-width="2"/>
+            <rect x="546" y="192" width="104" height="76" rx="12" fill="#FBEFE2" stroke="#C85A17" stroke-width="3"/>
+            <text x="598" y="224" text-anchor="middle" font-size="20" font-weight="700" fill="#9A3B08">总线</text>
+            <text id="s2-od-gauge" x="598" y="252" text-anchor="middle" font-size="22" font-weight="700" fill="#15803D">高压</text>
+
+            <!-- 只有粗排水阀 -->
+            <rect x="212" y="244" width="36" height="144" fill="#E5E7EB" stroke="#6B7280" stroke-width="2"/>
+            <rect id="s2-od-v2" x="150" y="286" width="160" height="62" rx="10" fill="#DBEAFE" stroke="#2563EB" stroke-width="3"/>
+            <text x="230" y="314" text-anchor="middle" font-size="21" font-weight="700" fill="#1E40AF">粗排水阀</text>
+            <text id="s2-od-v2-txt" x="230" y="338" text-anchor="middle" font-size="19" font-weight="700" fill="#2563EB">打开排水</text>
+
+            <!-- 楼下下水道 -->
+            <rect x="105" y="388" width="250" height="64" rx="12" fill="#DBEAFE" stroke="#2563EB" stroke-width="3"/>
+            <text x="230" y="426" text-anchor="middle" font-size="22" font-weight="700" fill="#1E40AF">下水道 (0V GND)</text>
+          </svg>
         </div>
       </div>
     </div>
@@ -200,44 +171,37 @@
 
   <script>
     const tl = gsap.timeline({ paused: true });
-    // 阶段1 (0 ~ 6.3s)：初始化推挽结构
-    tl.fromTo("#s2-top", { y: -8 }, { y: 0, duration: 0.4 }, 0);
-    tl.fromTo("#s2-code-mode", { backgroundColor: "transparent" }, { backgroundColor: "#F9F0E5", duration: 0.35 }, 0.4);
+    // 第1句 (0.35~9.0s): 介绍小屋和推挽双水阀
+    tl.fromTo("#s2-top", { y: -6 }, { y: 0, duration: 0.45 }, 0);
+    tl.fromTo("#s2-pp-card", { opacity: 0.7 }, { opacity: 1, duration: 0.5 }, 0.35);
 
-    // 阶段2 (6.55s ~ 14.3s)：GPIO_SetBits -> ODR=1 -> P-MOS 导通红流
-    tl.fromTo("#s2-code-mode", { backgroundColor: "#F9F0E5" }, { backgroundColor: "transparent", duration: 0.25, immediateRender: false }, 6.4);
-    tl.fromTo("#s2-code-set", { backgroundColor: "transparent" }, { backgroundColor: "#FEE2E2", duration: 0.3 }, 6.55);
-    tl.fromTo("#s2-flow-hi", { opacity: 0, strokeDashoffset: 0 }, { opacity: 1, strokeDashoffset: -180, duration: 7.4, ease: "none" }, 6.6);
-    tl.fromTo("#s2-pmos", { fill: "#F3F4F6", stroke: "#786655" }, { fill: "#DCFCE7", stroke: "#15803D", duration: 0.3 }, 6.6);
-    tl.fromTo("#s2-led", { fill: "#6B6258" }, { fill: "#DC2626", duration: 0.3 }, 6.8);
+    // 第2-3句 (9.3~27.8s): 推挽上开下关灌水 -> 再切换上关下开排水
+    tl.fromTo("#s2-pp-water-top", { opacity: 0, strokeDashoffset: 0 }, { opacity: 1, strokeDashoffset: -260, duration: 8.6, ease: "none" }, 9.3);
+    tl.fromTo("#s2-pp-water-top", { opacity: 1 }, { opacity: 0, duration: 0.3, immediateRender: false }, 18.4);
+    tl.fromTo("#s2-pp-v1", { fill: "#DCFCE7", stroke: "#15803D" }, { fill: "#F3F4F6", stroke: "#5C5349", duration: 0.3 }, 18.4);
+    tl.fromTo("#s2-pp-v2", { fill: "#F3F4F6", stroke: "#5C5349" }, { fill: "#DBEAFE", stroke: "#2563EB", duration: 0.3 }, 18.4);
+    tl.fromTo("#s2-pp-water-bot", { opacity: 0, strokeDashoffset: 0 }, { opacity: 1, strokeDashoffset: -260, duration: 9.0, ease: "none" }, 18.5);
     tl.call(() => {
-      document.getElementById("s2-odr-txt").textContent = "Bit 0 = 1";
-      document.getElementById("s2-pmos-txt").textContent = "导通 (ON)";
-      document.getElementById("s2-nmos-txt").textContent = "截止 (OFF)";
-      document.getElementById("s2-pin-state").textContent = "PA0 = 3.3V (强高电平)";
-      document.getElementById("s2-led-txt").textContent = "3.3V 亮";
-      document.getElementById("s2-drive").textContent = "P-MOS 对外拉电流";
-    }, null, 6.65);
+      document.getElementById("s2-pp-v1-txt").textContent = "关闭";
+      document.getElementById("s2-pp-v2-txt").textContent = "打开排水";
+      document.getElementById("s2-pp-gauge").textContent = "彻底排空!";
+      document.getElementById("s2-pp-gauge").setAttribute("fill", "#2563EB");
+    }, null, 18.5);
 
-    // 阶段3 (14.5s ~ 21.3s)：GPIO_ResetBits -> ODR=0 -> N-MOS 导通蓝流
-    tl.fromTo("#s2-code-set", { backgroundColor: "#FEE2E2" }, { backgroundColor: "transparent", duration: 0.2, immediateRender: false }, 14.4);
-    tl.fromTo("#s2-code-rst", { backgroundColor: "transparent" }, { backgroundColor: "#DBEAFE", duration: 0.25 }, 14.53);
-    tl.fromTo("#s2-flow-hi", { opacity: 1 }, { opacity: 0, duration: 0.25, immediateRender: false }, 14.53);
-    tl.fromTo("#s2-pmos", { fill: "#DCFCE7", stroke: "#15803D" }, { fill: "#F3F4F6", stroke: "#786655", duration: 0.25, immediateRender: false }, 14.55);
-    tl.fromTo("#s2-nmos", { fill: "#F3F4F6", stroke: "#786655" }, { fill: "#DBEAFE", stroke: "#2563EB", duration: 0.3 }, 14.6);
-    tl.fromTo("#s2-flow-lo", { opacity: 0, strokeDashoffset: 0 }, { opacity: 1, strokeDashoffset: -320, duration: 13.8, ease: "none" }, 14.75);
-    tl.fromTo("#s2-led", { fill: "#DC2626" }, { fill: "#2563EB", duration: 0.3, immediateRender: false }, 14.75);
+    // 第4-5句 (28.05~46.75s): 展示开漏小屋拆顶阀+细补水管涓涓细流，关阀后回高压
+    tl.fromTo("#s2-od-card", { opacity: 0.35 }, { opacity: 1, borderColor: "#15803D", duration: 0.6 }, 28.05);
+    tl.fromTo("#s2-od-trickle", { opacity: 0, strokeDashoffset: 0 }, { opacity: 1, strokeDashoffset: -300, duration: 11.3, ease: "none" }, 31.0);
     tl.call(() => {
-      document.getElementById("s2-odr-txt").textContent = "Bit 0 = 0";
-      document.getElementById("s2-pmos-txt").textContent = "截止 (OFF)";
-      document.getElementById("s2-nmos-txt").textContent = "导通 (ON)";
-      document.getElementById("s2-pin-state").textContent = "PA0 = 0V (强低电平)";
-      document.getElementById("s2-led-txt").textContent = "0V 拉低";
-      document.getElementById("s2-drive").textContent = "N-MOS 强吸收灌电流";
-    }, null, 14.65);
-
-    // 阶段4 (21.55s ~ end)：总结强驱动徽章跳动
-    tl.fromTo("#s2-drive", { scale: 1 }, { scale: 1.04, duration: 0.4, ease: "power1.out" }, 21.6);
+      document.getElementById("s2-od-gauge").textContent = "细流 0V";
+      document.getElementById("s2-od-gauge").setAttribute("fill", "#2563EB");
+    }, null, 36.6);
+    tl.fromTo("#s2-od-trickle", { opacity: 1 }, { opacity: 0, duration: 0.4, immediateRender: false }, 42.5);
+    tl.fromTo("#s2-od-v2", { fill: "#DBEAFE", stroke: "#2563EB" }, { fill: "#F3F4F6", stroke: "#5C5349", duration: 0.4, immediateRender: false }, 42.5);
+    tl.call(() => {
+      document.getElementById("s2-od-v2-txt").textContent = "全部关闭";
+      document.getElementById("s2-od-gauge").textContent = "慢慢补满";
+      document.getElementById("s2-od-gauge").setAttribute("fill", "#15803D");
+    }, null, 42.6);
 
     window.__timelines["scene-02"] = tl;
     tl.seek(0);

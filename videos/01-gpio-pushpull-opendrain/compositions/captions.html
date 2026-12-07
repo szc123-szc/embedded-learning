@@ -20,65 +20,87 @@
       position: absolute;
       left: 0;
       right: 0;
-      bottom: 84px;
+      bottom: 72px;
       text-align: center;
       overflow: visible;
     }
     .cap-box {
       display: inline-block;
-      max-width: 1560px;
+      max-width: 1700px;
       background: rgba(45, 35, 26, 0.92);
       color: #FFFDF9;
-      padding: 14px 34px;
+      padding: 13px 30px;
       border-radius: 14px;
       border: 2px solid #EADFD0;
-      font-size: 38px;
+      font-size: 32px;
       font-weight: 700;
       line-height: 1.35;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.01em;
     }
   </style>
 
   <div id="root" data-composition-id="captions" data-width="1920" data-height="1080">
-    <div id="cap-00" class="cap-wrap"><span class="cap-box">为什么两个芯片推挽直接相连，一高一低会短路烧引脚？</span></div>
-    <div id="cap-01" class="cap-wrap"><span class="cap-box">而 I2C 总线上却能安全挂载十几个设备？</span></div>
-    <div id="cap-02" class="cap-wrap"><span class="cap-box">答案就藏在 STM32 的 GPIO 输出级电路里。</span></div>
-    <div id="cap-03" class="cap-wrap"><span class="cap-box">在推挽模式下，上方 P-MOS 管接三点三伏，下方 N-MOS 管接地。</span></div>
-    <div id="cap-04" class="cap-wrap"><span class="cap-box">调用 GPIO_SetBits 让 ODR 置一，P-MOS 导通，对外输出强高电平。</span></div>
-    <div id="cap-05" class="cap-wrap"><span class="cap-box">调用 GPIO_ResetBits 置零，N-MOS 导通，把引脚强拉到零伏。</span></div>
-    <div id="cap-06" class="cap-wrap"><span class="cap-box">推挽驱动能力强、高低电平切换快，点亮 LED 或驱动蜂鸣器非常干脆。</span></div>
-    <div id="cap-07" class="cap-wrap"><span class="cap-box">切到开漏模式后，上方的 P-MOS 管会被永久断开。</span></div>
-    <div id="cap-08" class="cap-wrap"><span class="cap-box">此时写入一，上下两管全断，引脚悬空呈高阻态。</span></div>
-    <div id="cap-09" class="cap-wrap"><span class="cap-box">必须外接一个四点七千欧上拉电阻，引脚才会温和拉到三点三伏。</span></div>
-    <div id="cap-10" class="cap-wrap"><span class="cap-box">就算多个设备同时连在总线上，任一设备拉低也只消耗微弱电流，实现安全的线与。</span></div>
-    <div id="cap-11" class="cap-wrap"><span class="cap-box">记住一句实战选型口诀：</span></div>
-    <div id="cap-12" class="cap-wrap"><span class="cap-box">点亮 LED 和驱动蜂鸣器，选推挽输出。</span></div>
-    <div id="cap-13" class="cap-wrap"><span class="cap-box">I2C 多设备总线或跨电压兼容，选开漏加外部上拉。</span></div>
+    <div id="cap-00" class="cap-wrap"><span class="cap-box">刚学 STM32 时，很多人只知道推挽点灯、开漏接 I2C，却不明白为什么。</span></div>
+    <div id="cap-01" class="cap-wrap"><span class="cap-box">如果把两个推挽输出的芯片引脚直接连在一起，一高一低瞬间就会短路烧引脚。</span></div>
+    <div id="cap-02" class="cap-wrap"><span class="cap-box">可为什么 I2C 总线上，却能把十几个芯片都挂在同一根线上，谁也不烧谁？</span></div>
+    <div id="cap-03" class="cap-wrap"><span class="cap-box">今天我们用一个水箱水阀的比喻，把推挽和开漏彻底讲透。</span></div>
+    <div id="cap-04" class="cap-wrap"><span class="cap-box">把芯片内部想象成一间上下通水管的小屋：楼上是三点三伏高压水箱，楼下是零伏下水道。</span></div>
+    <div id="cap-05" class="cap-wrap"><span class="cap-box">推挽模式装了两把粗水阀：上面粗进水阀负责狂灌水，下面粗排水阀负责猛排水。</span></div>
+    <div id="cap-06" class="cap-wrap"><span class="cap-box">上开下关就是强高水压，上关下开就是彻底排空，切换极快，但两间屋子一灌一排硬顶必爆管。</span></div>
+    <div id="cap-07" class="cap-wrap"><span class="cap-box">开漏模式则直接拆掉上面的粗进水阀，只留底下的排水阀，并在屋外面接一根很细的补水管。</span></div>
+    <div id="cap-08" class="cap-wrap"><span class="cap-box">只要有人打开排水阀，细水管只会漏出一点点细水，绝不会爆管；等大家全关阀，细水管再慢慢补回高压。</span></div>
+    <div id="cap-09" class="cap-wrap"><span class="cap-box">回到真实电路，上面粗进水阀就是 P-MOS 管，下面粗排水阀就是 N-MOS 管。</span></div>
+    <div id="cap-10" class="cap-wrap"><span class="cap-box">当控制位 ODR 等于一时，P-MOS 导通、N-MOS 截止，电流从内部三点三伏向外流出，叫拉电流。</span></div>
+    <div id="cap-11" class="cap-wrap"><span class="cap-box">当 ODR 等于零时，P-MOS 截止、N-MOS 导通，外部电流通过引脚灌进芯片流向地线，叫灌电流。</span></div>
+    <div id="cap-12" class="cap-wrap"><span class="cap-box">无论高电平接阳极，还是低电平接阴极，推挽都能干脆利落地驱动 LED 和蜂鸣器。</span></div>
+    <div id="cap-13" class="cap-wrap"><span class="cap-box">切到开漏模式后，芯片内部的 P-MOS 管彻底断开失效。</span></div>
+    <div id="cap-14" class="cap-wrap"><span class="cap-box">如果此时写 ODR 等于一，上下两管全断，引脚变成悬空高阻态，既非高也非低，根本点不亮共阴 LED。</span></div>
+    <div id="cap-15" class="cap-wrap"><span class="cap-box">必须外接一颗四点七千欧上拉电阻，引脚才会通过电阻被温和拉到三点三伏。</span></div>
+    <div id="cap-16" class="cap-wrap"><span class="cap-box">总线上任一从机拉低时，电流被限制在三点三伏除以四点七千欧，大约只有零点七毫安，实现安全的线与。</span></div>
+    <div id="cap-17" class="cap-wrap"><span class="cap-box">而且如果引脚支持五伏容忍，把外部上拉接到五伏电源，三点三伏单片机还能直接驱动五伏器件。</span></div>
+    <div id="cap-18" class="cap-wrap"><span class="cap-box">落到 STM32 标准库代码，第一步必须先调用 RCC 函数打开 GPIOA 的外设时钟。</span></div>
+    <div id="cap-19" class="cap-wrap"><span class="cap-box">接着用初始化结构体指定引脚、速度，并把模式设为推挽或开漏，写入底层的 CRL 配置寄存器。</span></div>
+    <div id="cap-20" class="cap-wrap"><span class="cap-box">输出电平时，标准库调用 SetBits 和 ResetBits，操作的是 BSRR 置位复位寄存器。</span></div>
+    <div id="cap-21" class="cap-wrap"><span class="cap-box">相比直接读改写 ODR，操作 BSRR 是一步到位的原子写入，不怕被中断打断引发竞争错误。</span></div>
+    <div id="cap-22" class="cap-wrap"><span class="cap-box">实际做项目时，新手最容易踩三个坑：开漏忘接上拉电阻、忘记开启外设时钟、把两个推挽口直接对连。</span></div>
+    <div id="cap-23" class="cap-wrap"><span class="cap-box">最后提醒一下比喻边界：水箱模型帮我们理解阻流与通断，但电路里并不是水会流干，而是电势差驱动电子流动。</span></div>
+    <div id="cap-24" class="cap-wrap"><span class="cap-box">记住终极选型口诀：驱动独立外设用推挽，多机总线或跨电压兼容，用开漏加外部上拉。</span></div>
   </div>
 
   <script>
     const CAP_ITEMS = [
-      { id: "#cap-00", start: 0.35, end: 5.918 },
-      { id: "#cap-01", start: 6.168, end: 10.296 },
-      { id: "#cap-02", start: 10.546, end: 15.394 },
-      { id: "#cap-03", start: 16.32, end: 22.272 },
-      { id: "#cap-04", start: 22.522, end: 30.25 },
-      { id: "#cap-05", start: 30.5, end: 37.268 },
-      { id: "#cap-06", start: 37.518, end: 44.694 },
-      { id: "#cap-07", start: 45.62, end: 50.42 },
-      { id: "#cap-08", start: 50.67, end: 55.878 },
-      { id: "#cap-09", start: 56.128, end: 62.08 },
-      { id: "#cap-10", start: 62.33, end: 69.914 },
-      { id: "#cap-11", start: 70.84, end: 73.624 },
-      { id: "#cap-12", start: 73.874, end: 78.338 },
-      { id: "#cap-13", start: 78.588, end: 83.94 }
+      { id: "#cap-00", start: 0.35, end: 8.102 },
+      { id: "#cap-01", start: 8.352, end: 15.552 },
+      { id: "#cap-02", start: 15.802, end: 22.594 },
+      { id: "#cap-03", start: 22.844, end: 28.148 },
+      { id: "#cap-04", start: 29.07, end: 37.758 },
+      { id: "#cap-05", start: 38.008, end: 46.84 },
+      { id: "#cap-06", start: 47.09, end: 56.522 },
+      { id: "#cap-07", start: 56.772, end: 65.124 },
+      { id: "#cap-08", start: 65.374, end: 75.478 },
+      { id: "#cap-09", start: 76.4, end: 84.464 },
+      { id: "#cap-10", start: 84.714, end: 94.002 },
+      { id: "#cap-11", start: 94.252, end: 103.54 },
+      { id: "#cap-12", start: 103.79, end: 111.374 },
+      { id: "#cap-13", start: 112.3, end: 117.58 },
+      { id: "#cap-14", start: 117.83, end: 127.142 },
+      { id: "#cap-15", start: 127.392, end: 134.568 },
+      { id: "#cap-16", start: 134.818, end: 144.37 },
+      { id: "#cap-17", start: 144.62, end: 153.404 },
+      { id: "#cap-18", start: 154.33, end: 162.538 },
+      { id: "#cap-19", start: 162.788, end: 172.148 },
+      { id: "#cap-20", start: 172.398, end: 181.302 },
+      { id: "#cap-21", start: 181.552, end: 190.888 },
+      { id: "#cap-22", start: 191.81, end: 201.65 },
+      { id: "#cap-23", start: 201.9, end: 212.268 },
+      { id: "#cap-24", start: 212.518, end: 221.014 }
     ];
 
     const tl = gsap.timeline({ paused: true });
     for (const c of CAP_ITEMS) {
       tl.set(c.id, { opacity: 0, visibility: "hidden" }, 0);
       tl.set(c.id, { visibility: "visible" }, c.start);
-      tl.fromTo(c.id, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.16, ease: "power2.out" }, c.start);
+      tl.fromTo(c.id, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.16, ease: "power2.out" }, c.start);
       tl.to(c.id, { opacity: 0, duration: 0.12, ease: "power2.in" }, c.end - 0.12);
       tl.set(c.id, { opacity: 0, visibility: "hidden" }, c.end);
     }

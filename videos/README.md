@@ -6,7 +6,7 @@
 
 | 编号 | 目录 | 主题 | 时长 | 重新渲染命令 |
 |---|---|---|---|---|
-| 01 | [01-gpio-pushpull-opendrain](01-gpio-pushpull-opendrain/) | GPIO 推挽输出 vs 开漏输出（对照 SPL 与寄存器） | 84.5s | 见下方步骤 |
+| 01 | [01-gpio-pushpull-opendrain](01-gpio-pushpull-opendrain/) | GPIO 推挽输出 vs 开漏输出（水箱水阀比喻 + 拉/灌电流 + BSRR + 踩坑） | 221.6s (3m41s) | 见下方步骤 |
 
 ## 任意视频本地重新生成 / 渲染方法
 

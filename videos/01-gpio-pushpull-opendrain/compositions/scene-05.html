@@ -1,0 +1,151 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "DengXian";
+      src: url("assets/fonts/Deng.ttf") format("truetype");
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: "DengXian";
+      src: url("assets/fonts/Dengb.ttf") format("truetype");
+      font-weight: 700;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #FFFDF9;
+      font-family: "DengXian", sans-serif;
+      color: #2D231A;
+      padding: 60px 110px 180px 110px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .top-bar {
+      background: #FBEFE2;
+      border: 2px solid #EADFD0;
+      border-radius: 16px;
+      padding: 16px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .top-bar h1 { font-size: 38px; font-weight: 700; color: #9A3B08; }
+    .tag {
+      background: #F9F0E5;
+      border: 2px solid #C85A17;
+      color: #9A3B08;
+      padding: 8px 20px;
+      border-radius: 99px;
+      font-size: 28px;
+      font-weight: 700;
+    }
+    .grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 30px;
+    }
+    .card {
+      background: #FEFAF4;
+      border: 2px solid #EADFD0;
+      border-radius: 18px;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card-head {
+      font-size: 28px;
+      font-weight: 700;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #EADFD0;
+    }
+    .code-box {
+      flex: 1;
+      background: #FFFFFF;
+      border: 2px solid #EADFD0;
+      border-radius: 14px;
+      padding: 18px 18px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 23px;
+      line-height: 1.55;
+      color: #2D231A;
+    }
+    .cl {
+      padding: 3px 10px;
+      border-radius: 6px;
+      white-space: pre;
+    }
+    .reg-card {
+      background: #FFFFFF;
+      border: 2px solid #EADFD0;
+      border-radius: 14px;
+      padding: 18px 22px;
+    }
+    .reg-card h3 { font-size: 28px; font-weight: 700; color: #9A3B08; margin-bottom: 6px; }
+    .reg-card p { font-size: 28px; color: #4A3A2B; line-height: 1.42; }
+  </style>
+
+  <div id="root" data-composition-id="scene-05" data-width="1920" data-height="1080">
+    <div id="s5-top" class="top-bar">
+      <h1>SPL 标准库代码与底层寄存器逐行联动</h1>
+      <span class="tag">05 / 06 · 寄存器映射</span>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-head">SPL 标准库实现（左花括号独立占行）</div>
+        <div class="code-box">
+          <div class="cl">void GPIO_Mode_Demo(void)</div>
+          <div class="cl">{</div>
+          <div id="s5-l1" class="cl">    RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOA, ENABLE);</div>
+          <div class="cl">    GPIO_InitTypeDef GPIO_InitStruct; // 配置结构体</div>
+          <div class="cl">    GPIO_InitStruct.GPIO_Pin = GPIO_Pin_0;</div>
+          <div class="cl">    GPIO_InitStruct.GPIO_Speed = GPIO_Speed_50MHz;</div>
+          <div id="s5-l2" class="cl">    GPIO_InitStruct.GPIO_Mode = GPIO_Mode_Out_PP;</div>
+          <div class="cl">    GPIO_Init(GPIOA, &amp;GPIO_InitStruct); // 写 CRL</div>
+          <div id="s5-l3" class="cl">    GPIO_SetBits(GPIOA, GPIO_Pin_0);   // 原子置 1</div>
+          <div id="s5-l4" class="cl">    GPIO_ResetBits(GPIOA, GPIO_Pin_0); // 原子清 0</div>
+          <div class="cl">}</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">代码对应的底层寄存器动作</div>
+        <div id="s5-r1" class="reg-card">
+          <h3>① RCC-&gt;APB2ENR (IOPAEN = 1)</h3>
+          <p>先给 GPIOA 通上时钟脉冲，否则下面配置全部无效。</p>
+        </div>
+        <div id="s5-r2" class="reg-card">
+          <h3>② GPIOA-&gt;CRL (CNF0[1:0] + MODE0[1:0])</h3>
+          <p>Out_PP 写入 00（推挽）；Out_OD 写入 01（开漏）。</p>
+        </div>
+        <div id="s5-r3" class="reg-card">
+          <h3>③ GPIOA-&gt;BSRR（一步到位原子写入）</h3>
+          <p>写低 16 位置 1，写高 16 位清 0；不会被中断打断竞争！</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s5-top", { y: -6 }, { y: 0, duration: 0.45 }, 0);
+    // 0.35s: RCC 时钟
+    tl.fromTo("#s5-l1", { backgroundColor: "transparent" }, { backgroundColor: "#FDE5CD", duration: 0.35 }, 0.4);
+    tl.fromTo("#s5-r1", { borderColor: "#EADFD0" }, { borderColor: "#C85A17", duration: 0.4 }, 0.4);
+    // 8.81s: CRL 配置寄存器
+    tl.fromTo("#s5-l1", { backgroundColor: "#FDE5CD" }, { backgroundColor: "transparent", duration: 0.25, immediateRender: false }, 8.7);
+    tl.fromTo("#s5-l2", { backgroundColor: "transparent" }, { backgroundColor: "#FDE5CD", duration: 0.35 }, 8.81);
+    tl.fromTo("#s5-r2", { borderColor: "#EADFD0" }, { borderColor: "#C85A17", duration: 0.4 }, 8.81);
+    // 18.42s: BSRR SetBits / ResetBits
+    tl.fromTo("#s5-l2", { backgroundColor: "#FDE5CD" }, { backgroundColor: "transparent", duration: 0.25, immediateRender: false }, 18.3);
+    tl.fromTo("#s5-l3", { backgroundColor: "transparent" }, { backgroundColor: "#FEE2E2", duration: 0.35 }, 18.42);
+    tl.fromTo("#s5-l4", { backgroundColor: "transparent" }, { backgroundColor: "#DBEAFE", duration: 0.35 }, 21.5);
+    tl.fromTo("#s5-r3", { borderColor: "#EADFD0", backgroundColor: "#FFFFFF" }, { borderColor: "#15803D", backgroundColor: "#F0FDF4", duration: 0.45 }, 27.57);
+
+    window.__timelines["scene-05"] = tl;
+    tl.seek(0);
+  </script>
+</template>

@@ -16,16 +16,16 @@
       background: #FFFDF9;
       font-family: "DengXian", sans-serif;
       color: #2D231A;
-      padding: 64px 110px 175px 110px;
+      padding: 60px 110px 180px 110px;
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      gap: 22px;
     }
     .top-bar {
       background: #FBEFE2;
       border: 2px solid #EADFD0;
       border-radius: 16px;
-      padding: 18px 30px;
+      padding: 16px 30px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -37,13 +37,13 @@
       color: #9A3B08;
       padding: 8px 20px;
       border-radius: 99px;
-      font-size: 24px;
+      font-size: 28px;
       font-weight: 700;
     }
-    .main-grid {
+    .grid {
       flex: 1;
       display: grid;
-      grid-template-columns: 1.15fr 0.95fr;
+      grid-template-columns: 1.12fr 0.98fr;
       gap: 30px;
     }
     .card {
@@ -56,116 +56,100 @@
       gap: 14px;
     }
     .card-head {
-      font-size: 26px;
+      font-size: 28px;
       font-weight: 700;
       padding-bottom: 10px;
       border-bottom: 2px solid #EADFD0;
       display: flex;
       justify-content: space-between;
-      align-items: center;
     }
     .svg-wrap {
       flex: 1;
       background: #FFFFFF;
       border: 2px solid #EADFD0;
       border-radius: 14px;
-      padding: 10px;
+      padding: 8px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
-    .step-list {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      flex: 1;
-    }
-    .step-item {
+    .info-box {
       background: #FFFFFF;
       border: 2px solid #EADFD0;
       border-radius: 14px;
-      padding: 18px 20px;
+      padding: 20px 24px;
     }
-    .step-item h3 { font-size: 25px; font-weight: 700; color: #9A3B08; margin-bottom: 6px; }
-    .step-item p { font-size: 22px; color: #4A3A2B; line-height: 1.45; }
+    .info-box h3 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+    .info-box p { font-size: 28px; color: #4A3A2B; line-height: 1.45; }
   </style>
 
   <div id="root" data-composition-id="scene-03" data-width="1920" data-height="1080">
     <div id="s3-top" class="top-bar">
-      <h1>开漏输出（GPIO_Mode_Out_OD）：拆掉 P-MOS，靠上拉电阻</h1>
-      <span class="tag">03 / 04 · 开漏与线与</span>
+      <h1>映射真实推挽电路：P-MOS / N-MOS 与拉电流、灌电流</h1>
+      <span class="tag">03 / 06 · 推挽映射</span>
     </div>
 
-    <div class="main-grid">
+    <div class="grid">
       <div class="card">
         <div class="card-head">
-          <span>开漏输出内部 + 外部上拉电路</span>
-          <span id="s3-badge" style="color:#9A3B08;">P-MOS 永久断开</span>
+          <span>STM32 GPIO 输出级内部电路</span>
+          <span id="s3-state" style="color:#9A3B08;">水阀 → MOS 管映射</span>
         </div>
         <div class="svg-wrap">
           <svg viewBox="0 0 680 430" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-            <text x="240" y="32" text-anchor="middle" font-size="22" font-weight="700" fill="#5C5349">VDD (已屏蔽)</text>
-            <line x1="240" y1="44" x2="240" y2="75" stroke="#9CA3AF" stroke-width="3" stroke-dasharray="6 4"/>
+            <text x="280" y="30" text-anchor="middle" font-size="22" font-weight="700" fill="#DC2626">VDD = 3.3V (楼上水箱)</text>
+            <line x1="200" y1="40" x2="360" y2="40" stroke="#DC2626" stroke-width="5"/>
+            <line x1="280" y1="40" x2="280" y2="75" stroke="#4A3A2B" stroke-width="4"/>
 
-            <!-- 被禁止的 P-MOS -->
-            <rect x="160" y="75" width="160" height="84" rx="12" fill="#FEF2F2" stroke="#DC2626" stroke-width="3" stroke-dasharray="7 5"/>
-            <text x="240" y="108" text-anchor="middle" font-size="21" font-weight="700" fill="#991B1B">P-MOS</text>
-            <text x="240" y="138" text-anchor="middle" font-size="20" font-weight="700" fill="#DC2626">✖ 永久断开</text>
+            <rect x="18" y="168" width="146" height="82" rx="10" fill="#FBEFE2" stroke="#C85A17" stroke-width="3"/>
+            <text x="91" y="200" text-anchor="middle" font-size="21" font-weight="700" fill="#2D231A">GPIOA-&gt;ODR</text>
+            <text id="s3-odr" x="91" y="232" text-anchor="middle" font-size="22" font-weight="700" fill="#9A3B08">Bit 0 = 1</text>
+            <line x1="164" y1="209" x2="195" y2="209" stroke="#4A3A2B" stroke-width="3"/>
+            <path d="M195 209 L195 115 L212 115" fill="none" stroke="#786655" stroke-width="3"/>
+            <path d="M195 209 L195 305 L212 305" fill="none" stroke="#786655" stroke-width="3"/>
 
-            <line x1="240" y1="159" x2="240" y2="255" stroke="#4A3A2B" stroke-width="4"/>
-            <line x1="240" y1="205" x2="430" y2="205" stroke="#4A3A2B" stroke-width="4"/>
+            <!-- P-MOS -->
+            <rect id="s3-pmos" x="212" y="75" width="176" height="86" rx="12" fill="#DCFCE7" stroke="#15803D" stroke-width="3"/>
+            <text x="300" y="108" text-anchor="middle" font-size="21" font-weight="700" fill="#14532D">P-MOS (粗进水阀)</text>
+            <text id="s3-ptxt" x="300" y="140" text-anchor="middle" font-size="20" font-weight="700" fill="#15803D">待命</text>
+
+            <line x1="280" y1="161" x2="280" y2="260" stroke="#4A3A2B" stroke-width="4"/>
+            <line x1="280" y1="210" x2="465" y2="210" stroke="#4A3A2B" stroke-width="4"/>
+
+            <!-- 拉电流(红) & 灌电流(蓝) 虚线流动 -->
+            <path id="s3-src-flow" d="M280 44 L280 210 L580 210" fill="none" stroke="#DC2626" stroke-width="8" stroke-dasharray="16 12" opacity="0"/>
+            <path id="s3-snk-flow" d="M580 210 L280 210 L280 385" fill="none" stroke="#2563EB" stroke-width="8" stroke-dasharray="16 12" opacity="0"/>
 
             <!-- N-MOS -->
-            <rect id="s3-nmos" x="160" y="255" width="160" height="84" rx="12" fill="#F3F4F6" stroke="#786655" stroke-width="3"/>
-            <text x="240" y="288" text-anchor="middle" font-size="21" font-weight="700" fill="#2D231A">N-MOS</text>
-            <text id="s3-nmos-txt" x="240" y="320" text-anchor="middle" font-size="19" font-weight="700" fill="#5C5349">截止 (ODR=1)</text>
+            <rect id="s3-nmos" x="212" y="260" width="176" height="86" rx="12" fill="#F3F4F6" stroke="#786655" stroke-width="3"/>
+            <text x="300" y="293" text-anchor="middle" font-size="21" font-weight="700" fill="#2D231A">N-MOS (粗排水阀)</text>
+            <text id="s3-ntxt" x="300" y="325" text-anchor="middle" font-size="20" font-weight="700" fill="#5C5349">待命</text>
 
-            <line x1="240" y1="339" x2="240" y2="380" stroke="#4A3A2B" stroke-width="4"/>
-            <line x1="205" y1="380" x2="275" y2="380" stroke="#2563EB" stroke-width="5"/>
-            <text x="240" y="410" text-anchor="middle" font-size="20" font-weight="700" fill="#2563EB">GND (0V)</text>
+            <line x1="280" y1="346" x2="280" y2="385" stroke="#4A3A2B" stroke-width="4"/>
+            <line x1="240" y1="385" x2="320" y2="385" stroke="#2563EB" stroke-width="5"/>
+            <text x="280" y="415" text-anchor="middle" font-size="21" font-weight="700" fill="#2563EB">VSS = GND (下水道 0V)</text>
 
-            <rect x="370" y="182" width="76" height="46" rx="8" fill="#FBEFE2" stroke="#C85A17" stroke-width="3"/>
-            <text x="408" y="213" text-anchor="middle" font-size="22" font-weight="700" fill="#9A3B08">PA0</text>
-
-            <!-- 外部上拉电阻（第3步进入） -->
-            <g id="s3-pullup" opacity="0">
-              <text x="515" y="46" text-anchor="middle" font-size="21" font-weight="700" fill="#DC2626">外部 3.3V</text>
-              <line x1="515" y1="56" x2="515" y2="85" stroke="#DC2626" stroke-width="4"/>
-              <rect x="495" y="85" width="40" height="68" rx="6" fill="#FBEFE2" stroke="#C85A17" stroke-width="3"/>
-              <text x="546" y="126" font-size="21" font-weight="700" fill="#9A3B08">4.7kΩ</text>
-              <line x1="515" y1="153" x2="515" y2="205" stroke="#15803D" stroke-width="4"/>
-              <line x1="446" y1="205" x2="565" y2="205" stroke="#15803D" stroke-width="4"/>
-            </g>
-
-            <!-- 多设备线与示意（第4步进入） -->
-            <g id="s3-wireand" opacity="0">
-              <line x1="565" y1="205" x2="565" y2="285" stroke="#2563EB" stroke-width="4"/>
-              <rect x="485" y="285" width="160" height="68" rx="10" fill="#DBEAFE" stroke="#2563EB" stroke-width="3"/>
-              <text x="565" y="326" text-anchor="middle" font-size="21" font-weight="700" fill="#1E40AF">从机拉低 = 0V</text>
-            </g>
-
-            <!-- 引脚电平圆灯 -->
-            <circle id="s3-pin-dot" cx="618" cy="205" r="28" fill="#5C5349" stroke="#2D231A" stroke-width="3"/>
-            <text id="s3-pin-val" x="618" y="213" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">?V</text>
+            <rect x="465" y="186" width="84" height="48" rx="8" fill="#FBEFE2" stroke="#C85A17" stroke-width="3"/>
+            <text x="507" y="218" text-anchor="middle" font-size="23" font-weight="700" fill="#9A3B08">PA0</text>
+            <circle id="s3-led" cx="614" cy="210" r="30" fill="#5C5349" stroke="#2D231A" stroke-width="3"/>
+            <text id="s3-ledtxt" x="614" y="264" text-anchor="middle" font-size="20" font-weight="700" fill="#2D231A">LED</text>
           </svg>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-head"><span>开漏模式三大核心要点</span></div>
-        <div class="step-list">
-          <div id="s3-p1" class="step-item">
-            <h3>1. ODR = 1 时处于「高阻态」</h3>
-            <p>上下两管全部断开，芯片内部不输出任何电压，引脚电平悬空不确定。</p>
-          </div>
-          <div id="s3-p2" class="step-item">
-            <h3>2. 高电平必须靠外部上拉电阻</h3>
-            <p>接上 4.7kΩ 电阻后，温和拉至 3.3V（还可接 5V 电源实现电平兼容）。</p>
-          </div>
-          <div id="s3-p3" class="step-item">
-            <h3>3. 多设备安全「线与（Wired-AND）」</h3>
-            <p>任一设备拉低总线时，电流受上拉电阻限制（3.3V / 4.7kΩ ≈ 0.7mA），绝不会烧引脚！</p>
-          </div>
+        <div class="card-head"><span>推挽两种电流模式对照</span></div>
+        <div id="s3-box1" class="info-box">
+          <h3 style="color:#B91C1C;">1. 拉电流（Sourcing）：ODR = 1</h3>
+          <p>P-MOS 导通，电流从内部 3.3V 经 PA0 向外涌出，直接点亮接地的 LED。</p>
+        </div>
+        <div id="s3-box2" class="info-box">
+          <h3 style="color:#1E40AF;">2. 灌电流（Sinking）：ODR = 0</h3>
+          <p>N-MOS 导通，外部电流经 PA0 灌进芯片并排向 GND，强力拉低点亮接电源的 LED。</p>
+        </div>
+        <div id="s3-box3" class="info-box" style="background:#FBEFE2;border-color:#C85A17;">
+          <h3 style="color:#9A3B08;">📌 工程适用场景</h3>
+          <p>拉电流、灌电流能力都很强（约 20mA），点 LED、驱动有源蜂鸣器、SPI 时钟输出都用推挽。</p>
         </div>
       </div>
     </div>
@@ -173,28 +157,36 @@
 
   <script>
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo("#s3-top", { y: -8 }, { y: 0, duration: 0.4 }, 0);
-    tl.fromTo("#s3-p1", { opacity: 0.65 }, { opacity: 1, borderColor: "#C85A17", duration: 0.45 }, 5.4);
-    tl.call(() => {
-      document.getElementById("s3-badge").textContent = "ODR=1：悬空高阻态 (Hi-Z)";
-      document.getElementById("s3-pin-val").textContent = "高阻";
-    }, null, 5.4);
+    tl.fromTo("#s3-top", { y: -6 }, { y: 0, duration: 0.45 }, 0);
 
-    tl.fromTo("#s3-pullup", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 10.85);
-    tl.fromTo("#s3-p2", { opacity: 0.65 }, { opacity: 1, borderColor: "#15803D", duration: 0.45 }, 10.85);
-    tl.fromTo("#s3-pin-dot", { fill: "#5C5349" }, { fill: "#15803D", duration: 0.35 }, 11.1);
+    // 8.66s: ODR=1 拉电流
+    tl.fromTo("#s3-box1", { borderColor: "#EADFD0" }, { borderColor: "#DC2626", duration: 0.4 }, 8.6);
+    tl.fromTo("#s3-src-flow", { opacity: 0, strokeDashoffset: 0 }, { opacity: 1, strokeDashoffset: -240, duration: 9.0, ease: "none" }, 8.7);
+    tl.fromTo("#s3-led", { fill: "#5C5349" }, { fill: "#DC2626", duration: 0.3 }, 8.8);
     tl.call(() => {
-      document.getElementById("s3-badge").textContent = "外接 4.7kΩ 上拉 → 3.3V";
-      document.getElementById("s3-pin-val").textContent = "3.3V";
-    }, null, 11.1);
+      document.getElementById("s3-odr").textContent = "Bit 0 = 1";
+      document.getElementById("s3-ptxt").textContent = "导通 (ON)";
+      document.getElementById("s3-ntxt").textContent = "截止 (OFF)";
+      document.getElementById("s3-state").textContent = "PA0 = 3.3V · 拉电流输出";
+      document.getElementById("s3-ledtxt").textContent = "3.3V 亮";
+    }, null, 8.7);
 
-    tl.fromTo("#s3-wireand", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 17.06);
-    tl.fromTo("#s3-p3", { opacity: 0.65 }, { opacity: 1, borderColor: "#2563EB", duration: 0.45 }, 17.06);
-    tl.fromTo("#s3-pin-dot", { fill: "#15803D" }, { fill: "#2563EB", duration: 0.35, immediateRender: false }, 18.2);
+    // 18.2s: ODR=0 灌电流
+    tl.fromTo("#s3-src-flow", { opacity: 1 }, { opacity: 0, duration: 0.25, immediateRender: false }, 18.1);
+    tl.fromTo("#s3-box2", { borderColor: "#EADFD0" }, { borderColor: "#2563EB", duration: 0.4 }, 18.2);
+    tl.fromTo("#s3-pmos", { fill: "#DCFCE7", stroke: "#15803D" }, { fill: "#F3F4F6", stroke: "#786655", duration: 0.3 }, 18.2);
+    tl.fromTo("#s3-nmos", { fill: "#F3F4F6", stroke: "#786655" }, { fill: "#DBEAFE", stroke: "#2563EB", duration: 0.3 }, 18.2);
+    tl.fromTo("#s3-snk-flow", { opacity: 0, strokeDashoffset: 0 }, { opacity: 1, strokeDashoffset: -320, duration: 16.5, ease: "none" }, 18.3);
+    tl.fromTo("#s3-led", { fill: "#DC2626" }, { fill: "#2563EB", duration: 0.3, immediateRender: false }, 18.3);
     tl.call(() => {
-      document.getElementById("s3-badge").textContent = "线与安全：电流仅 0.7mA";
-      document.getElementById("s3-pin-val").textContent = "0V";
-    }, null, 18.2);
+      document.getElementById("s3-odr").textContent = "Bit 0 = 0";
+      document.getElementById("s3-ptxt").textContent = "截止 (OFF)";
+      document.getElementById("s3-ntxt").textContent = "导通 (ON)";
+      document.getElementById("s3-state").textContent = "PA0 = 0V · 灌电流拉低";
+      document.getElementById("s3-ledtxt").textContent = "0V 导通";
+    }, null, 18.25);
+
+    tl.fromTo("#s3-box3", { opacity: 0.65 }, { opacity: 1, duration: 0.5 }, 27.7);
 
     window.__timelines["scene-03"] = tl;
     tl.seek(0);
