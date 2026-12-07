@@ -1,0 +1,124 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "DengXian";
+      src: url("assets/fonts/Deng.ttf") format("truetype");
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: "DengXian";
+      src: url("assets/fonts/Dengb.ttf") format("truetype");
+      font-weight: 700;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #FFFDF9;
+      font-family: "DengXian", sans-serif;
+      color: #2D231A;
+      padding: 68px 120px 175px 120px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    .top-bar {
+      background: #FBEFE2;
+      border: 2px solid #EADFD0;
+      border-radius: 16px;
+      padding: 20px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .top-bar h1 { font-size: 40px; font-weight: 700; color: #9A3B08; }
+    .tag {
+      background: #F9F0E5;
+      border: 2px solid #C85A17;
+      color: #9A3B08;
+      padding: 8px 20px;
+      border-radius: 99px;
+      font-size: 24px;
+      font-weight: 700;
+    }
+    .cols {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 36px;
+    }
+    .box {
+      background: #FEFAF4;
+      border: 3px solid #EADFD0;
+      border-radius: 20px;
+      padding: 32px 34px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .box h2 { font-size: 34px; font-weight: 700; }
+    .pp-title { color: #B91C1C; }
+    .od-title { color: #15803D; }
+    .pill {
+      display: inline-block;
+      background: #FBEFE2;
+      border: 2px solid #EADFD0;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-family: Consolas, monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: #9A3B08;
+      align-self: flex-start;
+    }
+    .item { font-size: 28px; color: #2D231A; line-height: 1.55; }
+    .summary-banner {
+      background: #2D231A;
+      color: #FFFDF9;
+      border-radius: 16px;
+      padding: 22px 34px;
+      font-size: 32px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .summary-banner span { color: #FDBA74; }
+  </style>
+
+  <div id="root" data-composition-id="scene-04" data-width="1920" data-height="1080">
+    <div id="s4-top" class="top-bar">
+      <h1>GPIO 输出模式实战选型口诀</h1>
+      <span class="tag">04 / 04 · 总结</span>
+    </div>
+
+    <div class="cols">
+      <div id="s4-pp" class="box">
+        <h2 class="pp-title">推挽输出 · 自己说了算</h2>
+        <span class="pill">GPIO_Mode_Out_PP</span>
+        <p class="item">• 高低电平都由芯片强力驱动</p>
+        <p class="item">• 典型应用：LED、蜂鸣器、SPI、推挽控制信号</p>
+        <p class="item">• 禁忌：绝对禁止两个推挽输出引脚直接对连！</p>
+      </div>
+
+      <div id="s4-od" class="box">
+        <h2 class="od-title">开漏输出 · 大家一起用</h2>
+        <span class="pill">GPIO_Mode_Out_OD + 上拉电阻</span>
+        <p class="item">• 只负责强拉低（0V），高电平靠外部上拉电阻</p>
+        <p class="item">• 典型应用：I2C 总线（SDA/SCL）、电平转换</p>
+        <p class="item">• 注意：不接外部上拉电阻时无法输出高电平！</p>
+      </div>
+    </div>
+
+    <div id="s4-rule" class="summary-banner">
+      口诀：<span>驱动外设用推挽，总线并联 / 跨压用开漏加外部上拉</span>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s4-top", { y: -8 }, { y: 0, duration: 0.45 }, 0);
+    tl.fromTo("#s4-pp", { opacity: 0.75, x: -16 }, { opacity: 1, x: 0, duration: 0.55 }, 3.35);
+    tl.fromTo("#s4-od", { opacity: 0.75, x: 16 }, { opacity: 1, x: 0, duration: 0.55 }, 8.05);
+    tl.fromTo("#s4-rule", { opacity: 0.75, y: 12 }, { opacity: 1, y: 0, duration: 0.5 }, 9.2);
+    window.__timelines["scene-04"] = tl;
+    tl.seek(0);
+  </script>
+</template>

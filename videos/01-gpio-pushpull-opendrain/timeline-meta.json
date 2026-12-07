@@ -1,0 +1,229 @@
+{
+  "voice": "zh-CN-YunxiNeural",
+  "rate": "+5%",
+  "total_duration": 84.51,
+  "fonts": [
+    "assets/fonts/Deng.ttf",
+    "assets/fonts/Dengb.ttf"
+  ],
+  "scenes": [
+    {
+      "id": "scene-01",
+      "title": "01 · 工程问题：为什么推挽不能并联，I2C 却可以？",
+      "start": 0.0,
+      "duration": 15.97,
+      "mid": 7.99,
+      "audio_src": "assets/audio/scene-01.mp3",
+      "audio_start": 0.35,
+      "audio_duration": 15.07,
+      "lines": [
+        {
+          "text": "为什么两个芯片推挽直接相连，一高一低会短路烧引脚？",
+          "local_start": 0.35,
+          "local_end": 5.918
+        },
+        {
+          "text": "而 I2C 总线上却能安全挂载十几个设备？",
+          "local_start": 6.168,
+          "local_end": 10.296
+        },
+        {
+          "text": "答案就藏在 STM32 的 GPIO 输出级电路里。",
+          "local_start": 10.546,
+          "local_end": 15.394
+        }
+      ]
+    },
+    {
+      "id": "scene-02",
+      "title": "02 · 推挽输出（GPIO_Mode_Out_PP）",
+      "start": 15.97,
+      "duration": 29.3,
+      "mid": 30.62,
+      "audio_src": "assets/audio/scene-02.mp3",
+      "audio_start": 16.32,
+      "audio_duration": 28.4,
+      "lines": [
+        {
+          "text": "在推挽模式下，上方 P-MOS 管接三点三伏，下方 N-MOS 管接地。",
+          "local_start": 0.35,
+          "local_end": 6.302
+        },
+        {
+          "text": "调用 GPIO_SetBits 让 ODR 置一，P-MOS 导通，对外输出强高电平。",
+          "local_start": 6.552,
+          "local_end": 14.28
+        },
+        {
+          "text": "调用 GPIO_ResetBits 置零，N-MOS 导通，把引脚强拉到零伏。",
+          "local_start": 14.53,
+          "local_end": 21.298
+        },
+        {
+          "text": "推挽驱动能力强、高低电平切换快，点亮 LED 或驱动蜂鸣器非常干脆。",
+          "local_start": 21.548,
+          "local_end": 28.724
+        }
+      ]
+    },
+    {
+      "id": "scene-03",
+      "title": "03 · 开漏输出（GPIO_Mode_Out_OD）",
+      "start": 45.27,
+      "duration": 25.22,
+      "mid": 57.88,
+      "audio_src": "assets/audio/scene-03.mp3",
+      "audio_start": 45.62,
+      "audio_duration": 24.32,
+      "lines": [
+        {
+          "text": "切到开漏模式后，上方的 P-MOS 管会被永久断开。",
+          "local_start": 0.35,
+          "local_end": 5.15
+        },
+        {
+          "text": "此时写入一，上下两管全断，引脚悬空呈高阻态。",
+          "local_start": 5.4,
+          "local_end": 10.608
+        },
+        {
+          "text": "必须外接一个四点七千欧上拉电阻，引脚才会温和拉到三点三伏。",
+          "local_start": 10.858,
+          "local_end": 16.81
+        },
+        {
+          "text": "就算多个设备同时连在总线上，任一设备拉低也只消耗微弱电流，实现安全的线与。",
+          "local_start": 17.06,
+          "local_end": 24.644
+        }
+      ]
+    },
+    {
+      "id": "scene-04",
+      "title": "04 · 一句话选型口诀",
+      "start": 70.49,
+      "duration": 14.02,
+      "mid": 77.5,
+      "audio_src": "assets/audio/scene-04.mp3",
+      "audio_start": 70.84,
+      "audio_duration": 13.12,
+      "lines": [
+        {
+          "text": "记住一句实战选型口诀：",
+          "local_start": 0.35,
+          "local_end": 3.134
+        },
+        {
+          "text": "点亮 LED 和驱动蜂鸣器，选推挽输出。",
+          "local_start": 3.384,
+          "local_end": 7.848
+        },
+        {
+          "text": "I2C 多设备总线或跨电压兼容，选开漏加外部上拉。",
+          "local_start": 8.098,
+          "local_end": 13.45
+        }
+      ]
+    }
+  ],
+  "captions": [
+    {
+      "id": "cap-00",
+      "scene_id": "scene-01",
+      "text": "为什么两个芯片推挽直接相连，一高一低会短路烧引脚？",
+      "start": 0.35,
+      "end": 5.918
+    },
+    {
+      "id": "cap-01",
+      "scene_id": "scene-01",
+      "text": "而 I2C 总线上却能安全挂载十几个设备？",
+      "start": 6.168,
+      "end": 10.296
+    },
+    {
+      "id": "cap-02",
+      "scene_id": "scene-01",
+      "text": "答案就藏在 STM32 的 GPIO 输出级电路里。",
+      "start": 10.546,
+      "end": 15.394
+    },
+    {
+      "id": "cap-03",
+      "scene_id": "scene-02",
+      "text": "在推挽模式下，上方 P-MOS 管接三点三伏，下方 N-MOS 管接地。",
+      "start": 16.32,
+      "end": 22.272
+    },
+    {
+      "id": "cap-04",
+      "scene_id": "scene-02",
+      "text": "调用 GPIO_SetBits 让 ODR 置一，P-MOS 导通，对外输出强高电平。",
+      "start": 22.522,
+      "end": 30.25
+    },
+    {
+      "id": "cap-05",
+      "scene_id": "scene-02",
+      "text": "调用 GPIO_ResetBits 置零，N-MOS 导通，把引脚强拉到零伏。",
+      "start": 30.5,
+      "end": 37.268
+    },
+    {
+      "id": "cap-06",
+      "scene_id": "scene-02",
+      "text": "推挽驱动能力强、高低电平切换快，点亮 LED 或驱动蜂鸣器非常干脆。",
+      "start": 37.518,
+      "end": 44.694
+    },
+    {
+      "id": "cap-07",
+      "scene_id": "scene-03",
+      "text": "切到开漏模式后，上方的 P-MOS 管会被永久断开。",
+      "start": 45.62,
+      "end": 50.42
+    },
+    {
+      "id": "cap-08",
+      "scene_id": "scene-03",
+      "text": "此时写入一，上下两管全断，引脚悬空呈高阻态。",
+      "start": 50.67,
+      "end": 55.878
+    },
+    {
+      "id": "cap-09",
+      "scene_id": "scene-03",
+      "text": "必须外接一个四点七千欧上拉电阻，引脚才会温和拉到三点三伏。",
+      "start": 56.128,
+      "end": 62.08
+    },
+    {
+      "id": "cap-10",
+      "scene_id": "scene-03",
+      "text": "就算多个设备同时连在总线上，任一设备拉低也只消耗微弱电流，实现安全的线与。",
+      "start": 62.33,
+      "end": 69.914
+    },
+    {
+      "id": "cap-11",
+      "scene_id": "scene-04",
+      "text": "记住一句实战选型口诀：",
+      "start": 70.84,
+      "end": 73.624
+    },
+    {
+      "id": "cap-12",
+      "scene_id": "scene-04",
+      "text": "点亮 LED 和驱动蜂鸣器，选推挽输出。",
+      "start": 73.874,
+      "end": 78.338
+    },
+    {
+      "id": "cap-13",
+      "scene_id": "scene-04",
+      "text": "I2C 多设备总线或跨电压兼容，选开漏加外部上拉。",
+      "start": 78.588,
+      "end": 83.94
+    }
+  ]
+}

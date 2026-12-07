@@ -1,0 +1,11 @@
+{
+  "name": "01-gpio-pushpull-opendrain",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx --yes hyperframes@0.10.18 preview",
+    "check": "npx --yes hyperframes@0.10.18 check",
+    "render": "npx --yes hyperframes@0.10.18 render",
+    "share": "npx --yes hyperframes@0.10.18 share"
+  }
+}

@@ -34,3 +34,12 @@ build.log
 *.crf
 *.d
 *.hex
+
+# Video explainer artifacts (HyperFrames + edge_tts)
+*.mp4
+*.mp3
+*.wav
+*.srt
+videos/**/assets/fonts/*.ttf
+videos/**/assets/fonts/*.ttc
+videos/**/.hyperframes/

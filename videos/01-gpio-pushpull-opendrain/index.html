@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "DengXian";
+        src: url("assets/fonts/Deng.ttf") format("truetype");
+        font-weight: 400;
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "DengXian";
+        src: url("assets/fonts/Dengb.ttf") format("truetype");
+        font-weight: 700;
+        font-style: normal;
+      }
+      :root {
+        --ground: #FFFDF9;
+        --ink: #2D231A;
+        --font-display: "DengXian", sans-serif;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--ground);
+        font-family: var(--font-display);
+        color: var(--ink);
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        background: var(--ground);
+      }
+      .scene-host {
+        position: absolute;
+        inset: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="84.51"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div
+        id="scene-01"
+        class="clip scene-host"
+        data-composition-id="scene-01"
+        data-composition-src="compositions/scene-01.html"
+        data-start="0"
+        data-duration="15.97"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 1;"
+      ></div>
+      <div
+        id="scene-02"
+        class="clip scene-host"
+        data-composition-id="scene-02"
+        data-composition-src="compositions/scene-02.html"
+        data-start="15.97"
+        data-duration="29.3"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 1;"
+      ></div>
+      <div
+        id="scene-03"
+        class="clip scene-host"
+        data-composition-id="scene-03"
+        data-composition-src="compositions/scene-03.html"
+        data-start="45.27"
+        data-duration="25.22"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 1;"
+      ></div>
+      <div
+        id="scene-04"
+        class="clip scene-host"
+        data-composition-id="scene-04"
+        data-composition-src="compositions/scene-04.html"
+        data-start="70.49"
+        data-duration="14.02"
+        data-track-index="1"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 1;"
+      ></div>
+
+      <div
+        id="captions"
+        class="clip scene-host"
+        data-composition-id="captions"
+        data-composition-src="compositions/captions.html"
+        data-start="0"
+        data-duration="84.51"
+        data-track-index="2"
+        data-track-kind="captions"
+        data-width="1920"
+        data-height="1080"
+        style="z-index: 10;"
+      ></div>
+
+      <audio
+        id="audio-scene-01"
+        class="clip"
+        src="assets/audio/scene-01.mp3"
+        data-start="0.35"
+        data-duration="15.07"
+        data-track-index="3"
+        data-volume="1"
+      ></audio>
+      <audio
+        id="audio-scene-02"
+        class="clip"
+        src="assets/audio/scene-02.mp3"
+        data-start="16.32"
+        data-duration="28.4"
+        data-track-index="3"
+        data-volume="1"
+      ></audio>
+      <audio
+        id="audio-scene-03"
+        class="clip"
+        src="assets/audio/scene-03.mp3"
+        data-start="45.62"
+        data-duration="24.32"
+        data-track-index="3"
+        data-volume="1"
+      ></audio>
+      <audio
+        id="audio-scene-04"
+        class="clip"
+        src="assets/audio/scene-04.mp3"
+        data-start="70.84"
+        data-duration="13.12"
+        data-track-index="3"
+        data-volume="1"
+      ></audio>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

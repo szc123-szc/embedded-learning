@@ -56,3 +56,17 @@
 2. **标准控件**：播放 / 暂停、单步前进、单步后退、重置、速度滑块，以及对应知识点的可调参数滑块/开关。
 3. **三栏/联动展示**：左侧 SVG/Canvas 动态原理图 + 右侧同步高亮的 C 代码面板（遵守左花括号单独占行与 SPL 规范）+ 寄存器/关键变量状态面板 + 底部中文分步解说。
 4. **视觉配色**：统一使用浅暖橙米色系（表头/卡片 `#FBEFE2`、代码块/底板 `#FEFAF4`、高亮 `#F9F0E5`、边框 `#EADFD0`）。
+
+---
+
+## 6. 微课视频讲解规范（HyperFrames + edge_tts）
+
+- **双轨分工**：`animations/` 离线 HTML 动画用于让学习者动手拖动参数做实验；`videos/` 微课视频用于带中文语音顺着听懂全局原理，按需生成。
+- **触发口令**：用户说「做视频讲解 / 生成视频 / 做成微课」时，严格按照 `.agents/skills/video-explainer/SKILL.md` 流程制作 45~90 秒教学微课视频。
+- **固定 CLI 调用**：在视频工程目录下通过以下方式调用 HyperFrames（必须固定 `--cli-version 0.10.18`）：
+  ```powershell
+  $hf = "C:\Users\s's's\.gemini\config\skills\hyperframes\scripts\plugin-cli.mjs"
+  node $hf --cli-version 0.10.18 <command>
+  ```
+- **配音与字体**：使用 `python scripts/make-video-audio.py <video_dir>` 调用 `edge_tts` 生成中文配音（默认走 `http://127.0.0.1:1088` 代理）与 `timeline-meta.json`，画面切换和字幕严格遵循声音时间轴；中文字体使用复制到 `assets/fonts/` 下的等线体（`Deng.ttf` / `Dengb.ttf`）。
+- **代码与风格**：视频中出现的所有 C 示例代码必须左花括号 `{` 单独占一行且只用标准库（SPL）；视觉采用浅暖橙米色系（`#FFFDF9` / `#FEFAF4` / `#FBEFE2` / `#EADFD0`），保证足够文字对比度。

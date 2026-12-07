@@ -1,0 +1,171 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "DengXian";
+      src: url("assets/fonts/Deng.ttf") format("truetype");
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: "DengXian";
+      src: url("assets/fonts/Dengb.ttf") format("truetype");
+      font-weight: 700;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #FFFDF9;
+      font-family: "DengXian", sans-serif;
+      color: #2D231A;
+      padding: 68px 110px 175px 110px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    .top-bar {
+      background: #FBEFE2;
+      border: 2px solid #EADFD0;
+      border-radius: 16px;
+      padding: 20px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .top-bar h1 {
+      font-size: 40px;
+      font-weight: 700;
+      color: #9A3B08;
+    }
+    .tag {
+      background: #F9F0E5;
+      border: 2px solid #C85A17;
+      color: #9A3B08;
+      padding: 8px 20px;
+      border-radius: 99px;
+      font-size: 24px;
+      font-weight: 700;
+    }
+    .cards {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 36px;
+    }
+    .card {
+      background: #FEFAF4;
+      border: 2px solid #EADFD0;
+      border-radius: 18px;
+      padding: 26px 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .card-head {
+      font-size: 32px;
+      font-weight: 700;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #EADFD0;
+    }
+    .bad { color: #B91C1C; }
+    .good { color: #15803D; }
+    .desc {
+      font-size: 25px;
+      color: #4A3A2B;
+      line-height: 1.5;
+    }
+    .svg-box {
+      flex: 1;
+      background: #FFFFFF;
+      border: 2px solid #EADFD0;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .footer-hint {
+      background: #FBEFE2;
+      border: 2px solid #C85A17;
+      border-radius: 14px;
+      padding: 18px 28px;
+      font-size: 30px;
+      font-weight: 700;
+      color: #2D231A;
+      text-align: center;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-01" data-width="1920" data-height="1080">
+    <div id="s1-top" class="top-bar">
+      <h1>为什么推挽不能直接相连，I2C 却能挂十几个设备？</h1>
+      <span class="tag">01 / 04 · 工程痛点</span>
+    </div>
+
+    <div class="cards">
+      <div id="s1-left" class="card">
+        <div class="card-head bad">❌ 推挽直连：强强对抗会短路</div>
+        <div class="svg-box">
+          <svg viewBox="0 0 700 320" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <rect x="30" y="70" width="180" height="170" rx="14" fill="#FEE2E2" stroke="#DC2626" stroke-width="3"/>
+            <text x="120" y="125" text-anchor="middle" font-size="26" font-weight="700" fill="#991B1B">芯片 A (推挽)</text>
+            <text x="120" y="168" text-anchor="middle" font-size="24" font-weight="700" fill="#DC2626">输出 3.3V</text>
+            <text x="120" y="206" text-anchor="middle" font-size="20" fill="#7F1D1D">P-MOS 强导通</text>
+
+            <rect x="490" y="70" width="180" height="170" rx="14" fill="#DBEAFE" stroke="#2563EB" stroke-width="3"/>
+            <text x="580" y="125" text-anchor="middle" font-size="26" font-weight="700" fill="#1E40AF">芯片 B (推挽)</text>
+            <text x="580" y="168" text-anchor="middle" font-size="24" font-weight="700" fill="#2563EB">输出 0V</text>
+            <text x="580" y="206" text-anchor="middle" font-size="20" fill="#1E3A8A">N-MOS 强导通</text>
+
+            <line x1="210" y1="155" x2="490" y2="155" stroke="#DC2626" stroke-width="8"/>
+            <rect x="235" y="110" width="230" height="46" rx="8" fill="#DC2626"/>
+            <text x="350" y="141" text-anchor="middle" font-size="22" font-weight="700" fill="#FFFFFF">⚡ 3.3V 直通 GND</text>
+            <text x="350" y="205" text-anchor="middle" font-size="22" font-weight="700" fill="#991B1B">大电流烧毁 IO 口！</text>
+          </svg>
+        </div>
+        <p class="desc">一端强拉到 3.3V，另一端强拉到 0V，电源与地之间直接形成低阻短路。</p>
+      </div>
+
+      <div id="s1-right" class="card">
+        <div class="card-head good">✅ I2C 总线：多设备安全共享一根线</div>
+        <div class="svg-box">
+          <svg viewBox="0 0 700 320" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <text x="80" y="45" font-size="22" font-weight="700" fill="#B91C1C">3.3V</text>
+            <line x1="105" y1="55" x2="105" y2="75" stroke="#B91C1C" stroke-width="3"/>
+            <rect x="85" y="75" width="40" height="58" rx="6" fill="#FBEFE2" stroke="#C85A17" stroke-width="3"/>
+            <text x="142" y="110" font-size="20" font-weight="700" fill="#9A3B08">4.7kΩ</text>
+            <line x1="105" y1="133" x2="105" y2="165" stroke="#2D231A" stroke-width="3"/>
+
+            <line x1="50" y1="165" x2="650" y2="165" stroke="#15803D" stroke-width="6"/>
+            <text x="350" y="145" text-anchor="middle" font-size="22" font-weight="700" fill="#15803D">SDA 共享总线</text>
+
+            <line x1="170" y1="165" x2="170" y2="210" stroke="#2D231A" stroke-width="3"/>
+            <rect x="100" y="210" width="140" height="72" rx="10" fill="#DCFCE7" stroke="#15803D" stroke-width="3"/>
+            <text x="170" y="254" text-anchor="middle" font-size="22" font-weight="700" fill="#14532D">STM32</text>
+
+            <line x1="350" y1="165" x2="350" y2="210" stroke="#2D231A" stroke-width="3"/>
+            <rect x="280" y="210" width="140" height="72" rx="10" fill="#DCFCE7" stroke="#15803D" stroke-width="3"/>
+            <text x="350" y="254" text-anchor="middle" font-size="22" font-weight="700" fill="#14532D">OLED 屏</text>
+
+            <line x1="530" y1="165" x2="530" y2="210" stroke="#2D231A" stroke-width="3"/>
+            <rect x="460" y="210" width="140" height="72" rx="10" fill="#DCFCE7" stroke="#15803D" stroke-width="3"/>
+            <text x="530" y="254" text-anchor="middle" font-size="22" font-weight="700" fill="#14532D">AHT20</text>
+          </svg>
+        </div>
+        <p class="desc">几十个从机并行挂在 SDA/SCL 上，谁都可以发信号，却绝不电源短路。</p>
+      </div>
+    </div>
+
+    <div id="s1-foot" class="footer-hint">
+      关键答案：P-MOS 与 N-MOS 两个开关在「推挽」与「开漏」模式下的工作方式完全不同
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s1-top", { y: -6 }, { y: 0, duration: 0.45, ease: "power2.out" }, 0);
+    tl.fromTo("#s1-left", { opacity: 0.9, y: 12 }, { opacity: 1, y: 0, duration: 0.55, ease: "power2.out" }, 0.35);
+    tl.fromTo("#s1-right", { opacity: 0.15, y: 18 }, { opacity: 1, y: 0, duration: 0.65, ease: "power2.out" }, 5.8);
+    tl.fromTo("#s1-foot", { opacity: 0.15, y: 14 }, { opacity: 1, y: 0, duration: 0.55, ease: "power2.out" }, 10.3);
+    window.__timelines["scene-01"] = tl;
+    tl.seek(0);
+  </script>
+</template>

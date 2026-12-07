@@ -1,0 +1,245 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "DengXian";
+      src: url("assets/fonts/Deng.ttf") format("truetype");
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: "DengXian";
+      src: url("assets/fonts/Dengb.ttf") format("truetype");
+      font-weight: 700;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #FFFDF9;
+      font-family: "DengXian", sans-serif;
+      color: #2D231A;
+      padding: 64px 110px 175px 110px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .top-bar {
+      background: #FBEFE2;
+      border: 2px solid #EADFD0;
+      border-radius: 16px;
+      padding: 18px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .top-bar h1 { font-size: 38px; font-weight: 700; color: #9A3B08; }
+    .tag {
+      background: #F9F0E5;
+      border: 2px solid #C85A17;
+      color: #9A3B08;
+      padding: 8px 20px;
+      border-radius: 99px;
+      font-size: 24px;
+      font-weight: 700;
+    }
+    .main-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.08fr 1fr;
+      gap: 30px;
+    }
+    .card {
+      background: #FEFAF4;
+      border: 2px solid #EADFD0;
+      border-radius: 18px;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card-head {
+      font-size: 26px;
+      font-weight: 700;
+      color: #2D231A;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #EADFD0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .svg-wrap {
+      flex: 1;
+      background: #FFFFFF;
+      border: 2px solid #EADFD0;
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .code-box {
+      background: #FFFFFF;
+      border: 2px solid #EADFD0;
+      border-radius: 14px;
+      padding: 16px 18px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 22px;
+      line-height: 1.55;
+      color: #2D231A;
+    }
+    .code-line {
+      padding: 3px 10px;
+      border-radius: 6px;
+      white-space: pre;
+    }
+    .hl-high {
+      background: #FEE2E2;
+      border-left: 5px solid #DC2626;
+      font-weight: 700;
+    }
+    .hl-low {
+      background: #DBEAFE;
+      border-left: 5px solid #2563EB;
+      font-weight: 700;
+    }
+    .reg-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .reg-card {
+      background: #FBEFE2;
+      border: 2px solid #EADFD0;
+      border-radius: 12px;
+      padding: 14px 18px;
+    }
+    .reg-label { font-size: 20px; color: #786655; font-weight: 700; }
+    .reg-val { font-size: 26px; font-weight: 700; color: #2D231A; margin-top: 4px; }
+  </style>
+
+  <div id="root" data-composition-id="scene-02" data-width="1920" data-height="1080">
+    <div id="s2-top" class="top-bar">
+      <h1>推挽输出（GPIO_Mode_Out_PP）：双开关强推强拉</h1>
+      <span class="tag">02 / 04 · 推挽原理</span>
+    </div>
+
+    <div class="main-grid">
+      <div class="card">
+        <div class="card-head">
+          <span>内部结构（PA0 输出级）</span>
+          <span id="s2-pin-state" style="color:#9A3B08;">初始配置</span>
+        </div>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 640 430" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <text x="310" y="30" text-anchor="middle" font-size="22" font-weight="700" fill="#DC2626">VDD = 3.3V</text>
+            <line x1="230" y1="40" x2="390" y2="40" stroke="#DC2626" stroke-width="5"/>
+            <line x1="310" y1="40" x2="310" y2="75" stroke="#4A3A2B" stroke-width="4"/>
+
+            <rect x="20" y="165" width="150" height="86" rx="10" fill="#FBEFE2" stroke="#C85A17" stroke-width="3"/>
+            <text x="95" y="200" text-anchor="middle" font-size="21" font-weight="700" fill="#2D231A">GPIOA->ODR</text>
+            <text id="s2-odr-txt" x="95" y="232" text-anchor="middle" font-size="22" font-weight="700" fill="#9A3B08">Bit 0 = ?</text>
+            <line x1="170" y1="208" x2="225" y2="208" stroke="#4A3A2B" stroke-width="3"/>
+            <path d="M225 208 L225 115 L250 115" fill="none" stroke="#786655" stroke-width="3"/>
+            <path d="M225 208 L225 305 L250 305" fill="none" stroke="#786655" stroke-width="3"/>
+
+            <!-- P-MOS -->
+            <rect id="s2-pmos" x="250" y="75" width="130" height="88" rx="12" fill="#F3F4F6" stroke="#786655" stroke-width="3"/>
+            <text x="315" y="108" text-anchor="middle" font-size="22" font-weight="700" fill="#2D231A">P-MOS</text>
+            <text id="s2-pmos-txt" x="315" y="142" text-anchor="middle" font-size="20" font-weight="700" fill="#6B7280">待命</text>
+
+            <line x1="310" y1="163" x2="310" y2="260" stroke="#4A3A2B" stroke-width="4"/>
+            <line x1="310" y1="210" x2="470" y2="210" stroke="#4A3A2B" stroke-width="4"/>
+
+            <!-- 高电平红流向 & 低电平蓝流向 -->
+            <path id="s2-flow-hi" d="M310 42 L310 210 L470 210" fill="none" stroke="#DC2626" stroke-width="7" stroke-dasharray="14 10" opacity="0"/>
+            <path id="s2-flow-lo" d="M470 210 L310 210 L310 385" fill="none" stroke="#2563EB" stroke-width="7" stroke-dasharray="14 10" opacity="0"/>
+
+            <!-- N-MOS -->
+            <rect id="s2-nmos" x="250" y="260" width="130" height="88" rx="12" fill="#F3F4F6" stroke="#786655" stroke-width="3"/>
+            <text x="315" y="293" text-anchor="middle" font-size="22" font-weight="700" fill="#2D231A">N-MOS</text>
+            <text id="s2-nmos-txt" x="315" y="327" text-anchor="middle" font-size="20" font-weight="700" fill="#5C5349">待命</text>
+
+            <line x1="310" y1="348" x2="310" y2="385" stroke="#4A3A2B" stroke-width="4"/>
+            <line x1="275" y1="385" x2="345" y2="385" stroke="#2563EB" stroke-width="5"/>
+            <text x="310" y="415" text-anchor="middle" font-size="21" font-weight="700" fill="#2563EB">VSS = GND (0V)</text>
+
+            <rect x="470" y="186" width="76" height="48" rx="8" fill="#FBEFE2" stroke="#C85A17" stroke-width="3"/>
+            <text x="508" y="218" text-anchor="middle" font-size="24" font-weight="700" fill="#9A3B08">PA0</text>
+
+            <circle id="s2-led" cx="595" cy="210" r="28" fill="#6B6258" stroke="#2D231A" stroke-width="3"/>
+            <text id="s2-led-txt" x="595" y="260" text-anchor="middle" font-size="20" font-weight="700" fill="#2D231A">LED</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span>SPL 标准库代码（左花括号独立占行）</span></div>
+        <div class="code-box">
+          <div class="code-line">void LED_PushPull_Demo(void)</div>
+          <div class="code-line">{</div>
+          <div class="code-line">    GPIO_InitTypeDef GPIO_InitStruct;</div>
+          <div class="code-line">    GPIO_InitStruct.GPIO_Pin = GPIO_Pin_0;</div>
+          <div class="code-line">    GPIO_InitStruct.GPIO_Speed = GPIO_Speed_50MHz;</div>
+          <div id="s2-code-mode" class="code-line">    GPIO_InitStruct.GPIO_Mode = GPIO_Mode_Out_PP;</div>
+          <div class="code-line">    GPIO_Init(GPIOA, &amp;GPIO_InitStruct);</div>
+          <div id="s2-code-set" class="code-line">    GPIO_SetBits(GPIOA, GPIO_Pin_0);   // ODR0 = 1</div>
+          <div id="s2-code-rst" class="code-line">    GPIO_ResetBits(GPIOA, GPIO_Pin_0); // ODR0 = 0</div>
+          <div class="code-line">}</div>
+        </div>
+        <div class="reg-grid">
+          <div class="reg-card">
+            <div class="reg-label">GPIOA->CRL (CNF0)</div>
+            <div class="reg-val">00 · 通用推挽输出</div>
+          </div>
+          <div class="reg-card">
+            <div class="reg-label">驱动特性</div>
+            <div id="s2-drive" class="reg-val">强拉电流 &amp; 强灌电流</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // 阶段1 (0 ~ 6.3s)：初始化推挽结构
+    tl.fromTo("#s2-top", { y: -8 }, { y: 0, duration: 0.4 }, 0);
+    tl.fromTo("#s2-code-mode", { backgroundColor: "transparent" }, { backgroundColor: "#F9F0E5", duration: 0.35 }, 0.4);
+
+    // 阶段2 (6.55s ~ 14.3s)：GPIO_SetBits -> ODR=1 -> P-MOS 导通红流
+    tl.fromTo("#s2-code-mode", { backgroundColor: "#F9F0E5" }, { backgroundColor: "transparent", duration: 0.25, immediateRender: false }, 6.4);
+    tl.fromTo("#s2-code-set", { backgroundColor: "transparent" }, { backgroundColor: "#FEE2E2", duration: 0.3 }, 6.55);
+    tl.fromTo("#s2-flow-hi", { opacity: 0, strokeDashoffset: 0 }, { opacity: 1, strokeDashoffset: -180, duration: 7.4, ease: "none" }, 6.6);
+    tl.fromTo("#s2-pmos", { fill: "#F3F4F6", stroke: "#786655" }, { fill: "#DCFCE7", stroke: "#15803D", duration: 0.3 }, 6.6);
+    tl.fromTo("#s2-led", { fill: "#6B6258" }, { fill: "#DC2626", duration: 0.3 }, 6.8);
+    tl.call(() => {
+      document.getElementById("s2-odr-txt").textContent = "Bit 0 = 1";
+      document.getElementById("s2-pmos-txt").textContent = "导通 (ON)";
+      document.getElementById("s2-nmos-txt").textContent = "截止 (OFF)";
+      document.getElementById("s2-pin-state").textContent = "PA0 = 3.3V (强高电平)";
+      document.getElementById("s2-led-txt").textContent = "3.3V 亮";
+      document.getElementById("s2-drive").textContent = "P-MOS 对外拉电流";
+    }, null, 6.65);
+
+    // 阶段3 (14.5s ~ 21.3s)：GPIO_ResetBits -> ODR=0 -> N-MOS 导通蓝流
+    tl.fromTo("#s2-code-set", { backgroundColor: "#FEE2E2" }, { backgroundColor: "transparent", duration: 0.2, immediateRender: false }, 14.4);
+    tl.fromTo("#s2-code-rst", { backgroundColor: "transparent" }, { backgroundColor: "#DBEAFE", duration: 0.25 }, 14.53);
+    tl.fromTo("#s2-flow-hi", { opacity: 1 }, { opacity: 0, duration: 0.25, immediateRender: false }, 14.53);
+    tl.fromTo("#s2-pmos", { fill: "#DCFCE7", stroke: "#15803D" }, { fill: "#F3F4F6", stroke: "#786655", duration: 0.25, immediateRender: false }, 14.55);
+    tl.fromTo("#s2-nmos", { fill: "#F3F4F6", stroke: "#786655" }, { fill: "#DBEAFE", stroke: "#2563EB", duration: 0.3 }, 14.6);
+    tl.fromTo("#s2-flow-lo", { opacity: 0, strokeDashoffset: 0 }, { opacity: 1, strokeDashoffset: -320, duration: 13.8, ease: "none" }, 14.75);
+    tl.fromTo("#s2-led", { fill: "#DC2626" }, { fill: "#2563EB", duration: 0.3, immediateRender: false }, 14.75);
+    tl.call(() => {
+      document.getElementById("s2-odr-txt").textContent = "Bit 0 = 0";
+      document.getElementById("s2-pmos-txt").textContent = "截止 (OFF)";
+      document.getElementById("s2-nmos-txt").textContent = "导通 (ON)";
+      document.getElementById("s2-pin-state").textContent = "PA0 = 0V (强低电平)";
+      document.getElementById("s2-led-txt").textContent = "0V 拉低";
+      document.getElementById("s2-drive").textContent = "N-MOS 强吸收灌电流";
+    }, null, 14.65);
+
+    // 阶段4 (21.55s ~ end)：总结强驱动徽章跳动
+    tl.fromTo("#s2-drive", { scale: 1 }, { scale: 1.04, duration: 0.4, ease: "power1.out" }, 21.6);
+
+    window.__timelines["scene-02"] = tl;
+    tl.seek(0);
+  </script>
+</template>
